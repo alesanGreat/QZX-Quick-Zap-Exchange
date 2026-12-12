@@ -98,33 +98,72 @@ func loadContractSchema() ([]byte, map[string]any, error) {
 	return schemaBytes, contractSchema, nil
 }
 
+// lookupInputSchema is the explicit input schema required by the low-level
+// AddTool entry point. The typed generic helper derives it from a struct, but
+// the example builds call results itself (see below).
+var lookupInputSchema = json.RawMessage(`{
+  "type": "object",
+  "properties": {
+    "fail": {
+      "type": "boolean",
+      "description": "Ask the tool to produce the failure result."
+    }
+  },
+  "required": ["fail"],
+  "additionalProperties": false
+}`)
+
 func newEvidenceServer(schemaBytes []byte) *mcp.Server {
 	server := mcp.NewServer(
 		&mcp.Implementation{Name: "qzx-result-contract-go-sdk-evidence", Version: "1.0.0"},
 		&mcp.ServerOptions{SupportedProtocolVersions: []string{protocolVersion}},
 	)
-	mcp.AddTool(server, &mcp.Tool{
+	// v1.9.0 deliberately drops structuredContent from results whose IsError is
+	// true (the typed AddTool path no longer marshals the handler's output value
+	// in that case). The QZX Result Contract still needs a structured failure
+	// document, so this example sets Content, StructuredContent and IsError
+	// itself through the low-level handler.
+	server.AddTool(&mcp.Tool{
 		Name:         toolName,
 		Description:  "Look up one synthetic widget for a QZX interoperability test.",
+		InputSchema:  lookupInputSchema,
 		OutputSchema: json.RawMessage(schemaBytes),
-	}, func(_ context.Context, _ *mcp.CallToolRequest, input lookupInput) (*mcp.CallToolResult, resultDocument, error) {
+	}, func(_ context.Context, request *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+		encodedArguments, err := json.Marshal(request.Params.Arguments)
+		if err != nil {
+			return nil, fmt.Errorf("encode tool arguments: %w", err)
+		}
+		var input lookupInput
+		if err := json.Unmarshal(encodedArguments, &input); err != nil {
+			return nil, fmt.Errorf("decode tool arguments: %w", err)
+		}
+		document := resultDocument{
+			Success: true,
+			Message: "The requested widget was returned.",
+			Details: widgetDetails{WidgetID: "widget-1", Status: "ready"},
+		}
+		isError := false
 		if input.Fail {
-			return &mcp.CallToolResult{IsError: true}, resultDocument{
+			document = resultDocument{
 				Success:   false,
 				Message:   "The requested widget was not found.",
 				ErrorCode: "widget_not_found",
 				Details:   widgetDetails{WidgetID: "missing-widget"},
-			}, nil
+			}
+			isError = true
 		}
-		return &mcp.CallToolResult{}, resultDocument{
-			Success: true,
-			Message: "The requested widget was returned.",
-			Details: widgetDetails{WidgetID: "widget-1", Status: "ready"},
+		encodedDocument, err := json.Marshal(document)
+		if err != nil {
+			return nil, fmt.Errorf("encode tool result: %w", err)
+		}
+		return &mcp.CallToolResult{
+			Content:           []mcp.Content{&mcp.TextContent{Text: string(encodedDocument)}},
+			StructuredContent: json.RawMessage(encodedDocument),
+			IsError:           isError,
 		}, nil
 	})
 	return server
 }
-
 func connectEvidenceClient(ctx context.Context, server *mcp.Server) (*mcp.ClientSession, func(), error) {
 	clientTransport, serverTransport := mcp.NewInMemoryTransports()
 	serverSession, err := server.Connect(ctx, serverTransport, nil)
@@ -302,7 +341,7 @@ func main() {
 	}
 	result := map[string]any{
 		"success": true,
-		"message": "Official MCP Go SDK v1.8.0 reference evidence generated.",
+		"message": fmt.Sprintf("Official MCP Go SDK %s reference evidence generated.", moduleVersion("github.com/modelcontextprotocol/go-sdk")),
 		"details": metadata,
 	}
 	encoder := json.NewEncoder(os.Stdout)

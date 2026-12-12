@@ -1,8 +1,8 @@
-# Official MCP C# SDK 2.2.0 interoperability evidence
+# Official MCP C# SDK 2.4.1 interoperability evidence
 
 This QZX-maintained reference executes one successful and one failed tool call
 through the [official MCP C# SDK](https://github.com/modelcontextprotocol/csharp-sdk)
-stable release `2.2.0` on .NET 10 LTS. The official client and server negotiate
+stable release `2.4.1` on .NET 10 LTS. The official client and server negotiate
 MCP `2026-07-28` and communicate through the SDK's stream transports over paired
 in-memory pipes, exercising its newline-delimited JSON-RPC framing. The
 client-observed SDK models are serialized with `System.Text.Json` and validated
@@ -20,7 +20,7 @@ created and maintained by the QZX project.
 - the official client observes `resultType: "complete"`, structured content,
   backwards-compatible text, a successful result, and an `isError: true`
   failed result that pass the public QZX evidence validator;
-- `ModelContextProtocol.Core` is pinned exactly to `2.2.0`, and
+- `ModelContextProtocol.Core` is pinned exactly to `2.4.1`, and
   `packages.lock.json` authenticates the resolved NuGet graph with content
   hashes;
 - `global.json` selects .NET SDK `10.0.400`, while the project targets the
@@ -48,8 +48,8 @@ outside the checkout.
 ```powershell
 Push-Location examples/result_contract/mcp-csharp-sdk-v2
 $env:NUGET_PACKAGES = Join-Path $env:LOCALAPPDATA "ValisIdealis\QZX\dependencies\nuget-packages"
-$artifacts = Join-Path $env:LOCALAPPDATA "ValisIdealis\QZX\cache\dotnet\mcp-csharp-sdk-v2.2.0"
-$evidence = Join-Path $env:TEMP "ValisIdealis\QZX\runs\mcp-csharp-sdk-v2.2.0-evidence"
+$artifacts = Join-Path $env:LOCALAPPDATA "ValisIdealis\QZX\cache\dotnet\mcp-csharp-sdk-v2.4.1"
+$evidence = Join-Path $env:TEMP "ValisIdealis\QZX\runs\mcp-csharp-sdk-v2.4.1-evidence"
 $schema = Resolve-Path "../../../src/qzx/resources/schemas/result-contract-v1.schema.json"
 dotnet restore --locked-mode --artifacts-path "$artifacts"
 dotnet build --no-restore --configuration Release --artifacts-path "$artifacts"
@@ -69,8 +69,8 @@ Pop-Location
 ```bash
 cd examples/result_contract/mcp-csharp-sdk-v2
 export NUGET_PACKAGES="${XDG_CACHE_HOME:-$HOME/.cache}/ValisIdealis/QZX/dependencies/nuget-packages"
-artifacts="${XDG_CACHE_HOME:-$HOME/.cache}/ValisIdealis/QZX/cache/dotnet/mcp-csharp-sdk-v2.2.0"
-evidence="${TMPDIR:-/tmp}/ValisIdealis/QZX/runs/mcp-csharp-sdk-v2.2.0-evidence"
+artifacts="${XDG_CACHE_HOME:-$HOME/.cache}/ValisIdealis/QZX/cache/dotnet/mcp-csharp-sdk-v2.4.1"
+evidence="${TMPDIR:-/tmp}/ValisIdealis/QZX/runs/mcp-csharp-sdk-v2.4.1-evidence"
 schema="../../../src/qzx/resources/schemas/result-contract-v1.schema.json"
 dotnet restore --locked-mode --artifacts-path "$artifacts"
 dotnet build --no-restore --configuration Release --artifacts-path "$artifacts"

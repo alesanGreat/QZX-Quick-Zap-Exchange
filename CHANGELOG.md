@@ -16,6 +16,21 @@ checkout. Changing this file does not publish a package or create a release.
   the lock regeneration that Dependabot dropped.
 - The Java SDK v2 example pins Apache Maven 3.10.3 in its wrapper; the 3.9.9
   distribution URL no longer resolves, which failed every Java interop smoke job.
+- The Java SDK v2 example moves to `io.modelcontextprotocol.sdk:mcp` 2.2.0
+  with Jackson 3.3.0 pinned together for the parsing modules; its recorded
+  dependency tree is regenerated and the real client/server interop smoke
+  still passes.
+- The Go SDK example moves to `go-sdk` v1.9.0, the C# example to
+  `ModelContextProtocol.Core` 2.4.1 with a regenerated lock file, and
+  the preserved evidence names follow each new SDK version.
+- The Go SDK evidence example now builds each result through
+  `server.AddTool` with an explicit `mcp.CallToolResult`, because go-sdk v1.9.0
+  stops attaching `structuredContent` to a typed result whose `isError` is true;
+  the example README and its regression test record that boundary.
+- GitHub Actions pins move to `actions/setup-python` 7.1.0,
+  `actions/setup-java` 6.1.0, `github/codeql-action/upload-sarif` 4.39.1
+  and the vmactions VM actions (FreeBSD 1.6.0, OpenBSD 1.4.9, OmniOS
+  1.3.8, Solaris 1.4.2), including the public adoption example.
 
 ## 0.2.2.0.15 — 2026-10-08
 
