@@ -30,10 +30,10 @@ def test_official_mcp_java_sdk_example_locks_sdk_maven_and_dependencies():
     for required_fragment in (
         "<maven.compiler.release>17</maven.compiler.release>",
         "<artifactId>mcp</artifactId>",
-        "<version>2.0.1</version>",
+        "<version>2.2.0</version>",
         "<artifactId>jackson-databind</artifactId>",
         "<artifactId>jackson-dataformat-yaml</artifactId>",
-        "<version>3.2.3</version>",
+        "<version>3.3.0</version>",
         "<artifactId>slf4j-nop</artifactId>",
         "<version>2.0.20</version>",
         "<directory>${qzx.build.directory}</directory>",
@@ -56,8 +56,8 @@ def test_official_mcp_java_sdk_example_locks_sdk_maven_and_dependencies():
     assert WINDOWS_MAVEN_WRAPPER.is_file()
 
     dependency_tree = DEPENDENCY_TREE.read_text(encoding="utf-8")
-    assert "io.modelcontextprotocol.sdk:mcp:jar:2.0.1:compile" in dependency_tree
-    assert "tools.jackson.core:jackson-databind:jar:3.2.3:compile" in dependency_tree
+    assert "io.modelcontextprotocol.sdk:mcp:jar:2.2.0:compile" in dependency_tree
+    assert "tools.jackson.core:jackson-databind:jar:3.3.0:compile" in dependency_tree
     assert "org.slf4j:slf4j-nop:jar:2.0.20:runtime" in dependency_tree
 
 
@@ -75,8 +75,8 @@ def test_official_mcp_java_sdk_example_uses_real_subprocess_stdio_transport():
         "client.listTools()",
         "client.callTool(",
         '"1207f0fcd064467801f5c7791d73a0d41266ec4158547abe595ef6e10b11f869"',
-        '"64dccaa67d3666930c6afe02f665166f0cfa6a7cb68edc442c68ac984b00ac76"',
-        '"5a5b396b9203eea4d2ea9638b149180cbaeeecd4ed929921f8d99a3fedae16ba"',
+        '"bb42c9951e9338f6ffd0d842c3003a4d46fa15340e940bdc72099be5735bec64"',
+        '"59d571582eafd3b1bdcfd0dab5e91406d740a5b77a35da2fa57b0a5eac4d6715"',
         'metadata.put("contract_evidence_sha256", evidenceSha256)',
         'metadata.put("jsonrpc_framing_exercised", true)',
         'metadata.put("wire_capture_retained", false)',
@@ -109,7 +109,7 @@ def test_ci_executes_validates_and_preserves_the_java_sdk_evidence():
     workflow = WORKFLOW.read_text(encoding="utf-8")
 
     for required_fragment in (
-        "actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6",
+        "actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad",
         'java-version: "21"',
         "mcp-java-sdk-v2/dependency-tree.txt",
         '"-Dqzx.build.directory=$artifacts"',
@@ -117,9 +117,9 @@ def test_ci_executes_validates_and_preserves_the_java_sdk_evidence():
         "actual != expected",
         "qzx.evidence.Main",
         "profile: mcp-2025-11-25",
-        "success: qzx-mcp-java-sdk-v2.0.1-evidence/success.json",
-        "qzx-mcp-java-sdk-v2.0.1-conformance.json",
-        "name: qzx-mcp-java-sdk-v2.0.1-evidence",
+        "success: qzx-mcp-java-sdk-v2.2.0-evidence/success.json",
+        "qzx-mcp-java-sdk-v2.2.0-conformance.json",
+        "name: qzx-mcp-java-sdk-v2.2.0-evidence",
         "examples/result_contract/mcp-java-sdk-v2/src/main/java/qzx/evidence/Main.java",
         "include-hidden-files: true",
         "retention-days: 14",

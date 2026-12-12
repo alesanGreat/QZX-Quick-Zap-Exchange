@@ -347,7 +347,7 @@ def test_composite_action_metadata_pins_python_setup_and_exposes_inputs():
     }
     for metadata_path in (ACTION_METADATA, NESTED_ACTION_METADATA):
         metadata = metadata_path.read_text(encoding="utf-8")
-        assert "actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97" in metadata
+        assert "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0" in metadata
         assert 'python-version: "3.13"' in metadata
         assert "INPUT_SUCCESS: ${{ inputs.success }}" in metadata
         assert "INPUT_FAILURE: ${{ inputs.failure }}" in metadata
