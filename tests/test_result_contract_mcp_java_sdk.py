@@ -46,10 +46,10 @@ def test_official_mcp_java_sdk_example_locks_sdk_maven_and_dependencies():
 
     wrapper = WRAPPER_PROPERTIES.read_text(encoding="utf-8")
     assert "wrapperVersion=3.3.4" in wrapper
-    assert "apache-maven-3.9.9-bin.zip" in wrapper
+    assert "apache-maven-3.10.3-bin.zip" in wrapper
     assert (
         "distributionSha256Sum="
-        "4ec3f26fb1a692473aea0235c300bd20f0f9fe741947c82c1234cefd76ac3a3c"
+        "2de8fb0ea3128cf57d070602a2aa05821647943e1e09bd36f29eb1f7b2bd935d"
         in wrapper
     )
     assert MAVEN_WRAPPER.is_file()

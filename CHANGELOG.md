@@ -5,6 +5,18 @@ checkout. Changing this file does not publish a package or create a release.
 
 ## Unreleased
 
+### Dependency refresh (2026-12-12)
+
+- The official MCP TypeScript SDK v2 evidence example moves to
+  `@modelcontextprotocol/client` 2.5.0 and `@modelcontextprotocol/server` 2.5.0;
+  the regenerated lock also lifts the transitive `cross-spawn` to 7.1.2, which
+  clears the open Dependabot advisory on that lockfile.
+- The official MCP Python SDK v2 evidence example takes `opentelemetry-api`
+  1.46.1, and the Windows-only `pywin32==312` pin keeps its verified hashes after
+  the lock regeneration that Dependabot dropped.
+- The Java SDK v2 example pins Apache Maven 3.10.3 in its wrapper; the 3.9.9
+  distribution URL no longer resolves, which failed every Java interop smoke job.
+
 ## 0.2.2.0.15 — 2026-10-08
 
 <!-- qzx-release-summary-en:

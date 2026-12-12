@@ -22,7 +22,7 @@ created and maintained by the QZX project.
   public QZX evidence validator;
 - `io.modelcontextprotocol.sdk:mcp` is pinned exactly to `2.0.1`, and CI rejects
   any change to the committed resolved runtime dependency coordinates;
-- the Maven Wrapper pins Maven `3.9.9` and authenticates its distribution with
+- the Maven Wrapper pins Maven `3.10.3` and authenticates its distribution with
   SHA-256; the project compiles for the SDK's Java 17 minimum while CI and the
   documented path run on Java 21 LTS.
 
