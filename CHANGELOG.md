@@ -5,6 +5,15 @@ checkout. Changing this file does not publish a package or create a release.
 
 ## Unreleased
 
+## 0.2.2.0.16 — 2026-12-12
+
+<!-- qzx-release-summary-en:
+This Alpha refresh leaves the public 89-command surface unchanged and brings every official SDK interoperability example up to its current release: Apache Maven 3.10.3 in the Java wrapper, the Java SDK 2.2.0 with Jackson 3.3.0, the Go SDK v1.9.0, ModelContextProtocol.Core 2.4.1 in C#, and the TypeScript SDK 2.5.0 with cross-spawn 7.1.2. It also lifts the pinned CI actions to setup-python 7.1.0, setup-java 6.1.0 and codeql upload-sarif 4.39.1, and clears the open Dependabot advisories on the example lockfiles.
+-->
+<!-- qzx-release-summary-es:
+Esta actualización Alpha deja intacta la superficie pública de 89 comandos y lleva cada ejemplo de interoperabilidad con los SDK oficiales a su versión vigente: Apache Maven 3.10.3 en el wrapper de Java, el SDK de Java 2.2.0 con Jackson 3.3.0, el SDK de Go v1.9.0, ModelContextProtocol.Core 2.4.1 en C#, y el SDK de TypeScript 2.5.0 con cross-spawn 7.1.2. Además sube los actions fijados del CI a setup-python 7.1.0, setup-java 6.1.0 y codeql upload-sarif 4.39.1, y cierra los avisos abiertos de Dependabot en los lockfiles de los ejemplos.
+-->
+
 ### Dependency refresh (2026-12-12)
 
 - The official MCP TypeScript SDK v2 evidence example moves to
@@ -31,6 +40,8 @@ checkout. Changing this file does not publish a package or create a release.
   `actions/setup-java` 6.1.0, `github/codeql-action/upload-sarif` 4.39.1
   and the vmactions VM actions (FreeBSD 1.6.0, OpenBSD 1.4.9, OmniOS
   1.3.8, Solaris 1.4.2), including the public adoption example.
+
+QZX — Quick Zap Exchange, created and maintained by Alejandro Sánchez.
 
 ## 0.2.2.0.15 — 2026-10-08
 
