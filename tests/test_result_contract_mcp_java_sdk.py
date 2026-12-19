@@ -30,7 +30,7 @@ def test_official_mcp_java_sdk_example_locks_sdk_maven_and_dependencies():
     for required_fragment in (
         "<maven.compiler.release>17</maven.compiler.release>",
         "<artifactId>mcp</artifactId>",
-        "<version>2.2.0</version>",
+        "<version>2.2.1</version>",
         "<artifactId>jackson-databind</artifactId>",
         "<artifactId>jackson-dataformat-yaml</artifactId>",
         "<version>3.3.1</version>",
@@ -56,7 +56,7 @@ def test_official_mcp_java_sdk_example_locks_sdk_maven_and_dependencies():
     assert WINDOWS_MAVEN_WRAPPER.is_file()
 
     dependency_tree = DEPENDENCY_TREE.read_text(encoding="utf-8")
-    assert "io.modelcontextprotocol.sdk:mcp:jar:2.2.0:compile" in dependency_tree
+    assert "io.modelcontextprotocol.sdk:mcp:jar:2.2.1:compile" in dependency_tree
     assert "tools.jackson.core:jackson-databind:jar:3.3.1:compile" in dependency_tree
     assert "org.slf4j:slf4j-nop:jar:2.0.20:runtime" in dependency_tree
 
@@ -117,9 +117,9 @@ def test_ci_executes_validates_and_preserves_the_java_sdk_evidence():
         "actual != expected",
         "qzx.evidence.Main",
         "profile: mcp-2025-11-25",
-        "success: qzx-mcp-java-sdk-v2.2.0-evidence/success.json",
-        "qzx-mcp-java-sdk-v2.2.0-conformance.json",
-        "name: qzx-mcp-java-sdk-v2.2.0-evidence",
+        "success: qzx-mcp-java-sdk-v2.2.1-evidence/success.json",
+        "qzx-mcp-java-sdk-v2.2.1-conformance.json",
+        "name: qzx-mcp-java-sdk-v2.2.1-evidence",
         "examples/result_contract/mcp-java-sdk-v2/src/main/java/qzx/evidence/Main.java",
         "include-hidden-files: true",
         "retention-days: 14",

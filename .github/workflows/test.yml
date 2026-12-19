@@ -303,26 +303,26 @@ jobs:
         name: Generate real MCP 2025-11-25 Go SDK evidence
         working-directory: examples/result_contract/mcp-go-sdk-v1
         run: |
-          go run -mod=readonly . "$GITHUB_WORKSPACE/qzx-mcp-go-sdk-v1.9.0-evidence"
+          go run -mod=readonly . "$GITHUB_WORKSPACE/qzx-mcp-go-sdk-v1.9.1-evidence"
           go mod verify
 
-      - name: Validate official MCP Go SDK v1.9.0 evidence
+      - name: Validate official MCP Go SDK v1.9.1 evidence
         uses: ./
         with:
           profile: mcp-2025-11-25
-          success: qzx-mcp-go-sdk-v1.9.0-evidence/success.json
-          failure: qzx-mcp-go-sdk-v1.9.0-evidence/failure.json
-          tool-definition: qzx-mcp-go-sdk-v1.9.0-evidence/tool-definition.json
-          report: qzx-mcp-go-sdk-v1.9.0-conformance.json
+          success: qzx-mcp-go-sdk-v1.9.1-evidence/success.json
+          failure: qzx-mcp-go-sdk-v1.9.1-evidence/failure.json
+          tool-definition: qzx-mcp-go-sdk-v1.9.1-evidence/tool-definition.json
+          report: qzx-mcp-go-sdk-v1.9.1-conformance.json
 
-      - name: Preserve the official MCP Go SDK v1.9.0 evidence
+      - name: Preserve the official MCP Go SDK v1.9.1 evidence
         if: always() && steps.generate-mcp-go-sdk-evidence.outcome == 'success'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: qzx-mcp-go-sdk-v1.9.0-evidence
+          name: qzx-mcp-go-sdk-v1.9.1-evidence
           path: |
-            qzx-mcp-go-sdk-v1.9.0-evidence/*.json
-            qzx-mcp-go-sdk-v1.9.0-conformance.json
+            qzx-mcp-go-sdk-v1.9.1-evidence/*.json
+            qzx-mcp-go-sdk-v1.9.1-conformance.json
             examples/result_contract/mcp-go-sdk-v1/README.md
             examples/result_contract/mcp-go-sdk-v1/main.go
             examples/result_contract/mcp-go-sdk-v1/go.mod
@@ -338,30 +338,30 @@ jobs:
         run: |
           artifacts="$RUNNER_TEMP/qzx-mcp-csharp-sdk-v2-artifacts"
           schema="$GITHUB_WORKSPACE/src/qzx/resources/schemas/result-contract-v1.schema.json"
-          evidence="$GITHUB_WORKSPACE/qzx-mcp-csharp-sdk-v2.4.1-evidence"
+          evidence="$GITHUB_WORKSPACE/qzx-mcp-csharp-sdk-v2.5.0-evidence"
           export ArtifactsPath="$artifacts"
           dotnet restore --locked-mode --artifacts-path "$artifacts"
           dotnet build --no-restore --configuration Release --artifacts-path "$artifacts"
           dotnet format McpCsharpEvidence.csproj --no-restore --verify-no-changes
           dotnet run --no-build --configuration Release --artifacts-path "$artifacts" -- "$schema" "$evidence"
 
-      - name: Validate official MCP C# SDK 2.4.1 evidence
+      - name: Validate official MCP C# SDK 2.5.0 evidence
         uses: ./
         with:
           profile: mcp-2026-07-28
-          success: qzx-mcp-csharp-sdk-v2.4.1-evidence/success.json
-          failure: qzx-mcp-csharp-sdk-v2.4.1-evidence/failure.json
-          tool-definition: qzx-mcp-csharp-sdk-v2.4.1-evidence/tool-definition.json
-          report: qzx-mcp-csharp-sdk-v2.4.1-conformance.json
+          success: qzx-mcp-csharp-sdk-v2.5.0-evidence/success.json
+          failure: qzx-mcp-csharp-sdk-v2.5.0-evidence/failure.json
+          tool-definition: qzx-mcp-csharp-sdk-v2.5.0-evidence/tool-definition.json
+          report: qzx-mcp-csharp-sdk-v2.5.0-conformance.json
 
-      - name: Preserve the official MCP C# SDK 2.4.1 evidence
+      - name: Preserve the official MCP C# SDK 2.5.0 evidence
         if: always() && steps.generate-mcp-csharp-sdk-evidence.outcome == 'success'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: qzx-mcp-csharp-sdk-v2.4.1-evidence
+          name: qzx-mcp-csharp-sdk-v2.5.0-evidence
           path: |
-            qzx-mcp-csharp-sdk-v2.4.1-evidence/*.json
-            qzx-mcp-csharp-sdk-v2.4.1-conformance.json
+            qzx-mcp-csharp-sdk-v2.5.0-evidence/*.json
+            qzx-mcp-csharp-sdk-v2.5.0-conformance.json
             examples/result_contract/mcp-csharp-sdk-v2/README.md
             examples/result_contract/mcp-csharp-sdk-v2/Program.cs
             examples/result_contract/mcp-csharp-sdk-v2/McpCsharpEvidence.csproj
@@ -379,7 +379,7 @@ jobs:
           artifacts="$RUNNER_TEMP/qzx-mcp-java-sdk-v2-artifacts"
           repository="$RUNNER_TEMP/qzx-maven/repository"
           schema="$GITHUB_WORKSPACE/src/qzx/resources/schemas/result-contract-v1.schema.json"
-          evidence="$GITHUB_WORKSPACE/qzx-mcp-java-sdk-v2.2.0-evidence"
+          evidence="$GITHUB_WORKSPACE/qzx-mcp-java-sdk-v2.2.1-evidence"
           ./mvnw \
             "-Dqzx.build.directory=$artifacts" \
             "-Dmaven.repo.local=$repository" \
@@ -402,23 +402,23 @@ jobs:
           classpath="$artifacts/classes:$(cat "$artifacts/classpath.txt")"
           java -cp "$classpath" qzx.evidence.Main "$schema" "$evidence"
 
-      - name: Validate official MCP Java SDK 2.2.0 evidence
+      - name: Validate official MCP Java SDK 2.2.1 evidence
         uses: ./
         with:
           profile: mcp-2025-11-25
-          success: qzx-mcp-java-sdk-v2.2.0-evidence/success.json
-          failure: qzx-mcp-java-sdk-v2.2.0-evidence/failure.json
-          tool-definition: qzx-mcp-java-sdk-v2.2.0-evidence/tool-definition.json
-          report: qzx-mcp-java-sdk-v2.2.0-conformance.json
+          success: qzx-mcp-java-sdk-v2.2.1-evidence/success.json
+          failure: qzx-mcp-java-sdk-v2.2.1-evidence/failure.json
+          tool-definition: qzx-mcp-java-sdk-v2.2.1-evidence/tool-definition.json
+          report: qzx-mcp-java-sdk-v2.2.1-conformance.json
 
-      - name: Preserve the official MCP Java SDK 2.2.0 evidence
+      - name: Preserve the official MCP Java SDK 2.2.1 evidence
         if: always() && steps.generate-mcp-java-sdk-evidence.outcome == 'success'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: qzx-mcp-java-sdk-v2.2.0-evidence
+          name: qzx-mcp-java-sdk-v2.2.1-evidence
           path: |
-            qzx-mcp-java-sdk-v2.2.0-evidence/*.json
-            qzx-mcp-java-sdk-v2.2.0-conformance.json
+            qzx-mcp-java-sdk-v2.2.1-evidence/*.json
+            qzx-mcp-java-sdk-v2.2.1-conformance.json
             examples/result_contract/mcp-java-sdk-v2/README.md
             examples/result_contract/mcp-java-sdk-v2/pom.xml
             examples/result_contract/mcp-java-sdk-v2/dependency-tree.txt
@@ -490,15 +490,15 @@ jobs:
                   "mcp-2026-07-28",
                   "canonical_inline",
               ),
-              "qzx-mcp-go-sdk-v1.9.0-conformance.json": (
+              "qzx-mcp-go-sdk-v1.9.1-conformance.json": (
                   "mcp-2025-11-25",
                   "canonical_inline",
               ),
-              "qzx-mcp-csharp-sdk-v2.4.1-conformance.json": (
+              "qzx-mcp-csharp-sdk-v2.5.0-conformance.json": (
                   "mcp-2026-07-28",
                   "canonical_inline",
               ),
-              "qzx-mcp-java-sdk-v2.2.0-conformance.json": (
+              "qzx-mcp-java-sdk-v2.2.1-conformance.json": (
                   "mcp-2025-11-25",
                   "canonical_inline",
               ),
