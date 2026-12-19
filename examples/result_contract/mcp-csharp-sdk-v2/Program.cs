@@ -7,7 +7,7 @@ using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 
-const string PackageVersion = "2.4.1";
+const string PackageVersion = "2.5.0";
 const string ProtocolVersion = "2026-07-28";
 const string ToolName = "qzx_reference_lookup";
 
@@ -126,9 +126,9 @@ Dictionary<string, string> expectedSha256 = new(StringComparer.Ordinal)
     ["tool-definition.json"] =
         "cc32c0e1f9648e66cb81c1fc28862014b660d4714a477ec75316352367db273c",
     ["success.json"] =
-        "5dfa08c2cd3093895614a89a864415cb15de8bba8e8dd2496e30676faa9bffd3",
+        "024bbc0bc7129ce36ea9d235e4a491ce3129302ff05e5f1cd756b2feccbc9aeb",
     ["failure.json"] =
-        "0c5028dddac8da8a42f2126e6711d6ae4101ca1da3e8740840c4e386abff9821",
+        "f262cd9e00a1f379cc24633e942c7eef007fe1a1ffb4dde786b8909980c3292a",
 };
 foreach ((string filename, string expected) in expectedSha256)
 {
@@ -189,7 +189,7 @@ static CallToolResult CreateResult(bool fail)
             details = new
             {
                 item = "missing-item",
-                source = "csharp-sdk-v2.4.1",
+                source = "csharp-sdk-v2.5.0",
             },
         })
         : JsonSerializer.SerializeToElement(new
@@ -200,7 +200,7 @@ static CallToolResult CreateResult(bool fail)
             {
                 item = "example-item",
                 value = 42,
-                source = "csharp-sdk-v2.4.1",
+                source = "csharp-sdk-v2.5.0",
             },
         });
 

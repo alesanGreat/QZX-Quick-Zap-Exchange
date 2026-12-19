@@ -29,7 +29,7 @@ def test_official_mcp_csharp_sdk_example_locks_sdk_and_runtime():
     assert "<TargetFramework>net10.0</TargetFramework>" in project
     assert (
         '<PackageReference Include="ModelContextProtocol.Core" '
-        'Version="[2.4.1]" />'
+        'Version="[2.5.0]" />'
     ) in project
     assert "IsOSPlatform('Windows')" in project
     assert "Exists('$(MSBuildProjectDirectory)\\..\\..\\..\\..\\god-code-gate.cmd')" in project
@@ -43,11 +43,11 @@ def test_official_mcp_csharp_sdk_example_locks_sdk_and_runtime():
 
     lock = json.loads(PACKAGE_LOCK.read_text(encoding="utf-8"))
     package = lock["dependencies"]["net10.0"]["ModelContextProtocol.Core"]
-    assert package["requested"] == "[2.4.1, 2.4.1]"
-    assert package["resolved"] == "2.4.1"
+    assert package["requested"] == "[2.5.0, 2.5.0]"
+    assert package["resolved"] == "2.5.0"
     assert package["contentHash"] == (
-        "wo7SzY5Ro6+YEPFpONnODZVz5rQQ/mKw0NziJr0iM6fvMpmbUAvlVBdK8Dl"
-        "XDeQS93YS3EmYCt4UueCxPSYzBg=="
+        "GoiMvkmhSmjaE8ZpxbVjCXvtbPV7iR8bqmNZ+GwtGA9t17MXzXv2lEsy6BW"
+        "1JhivkXFAJYhJ5Ph8cd+rc11FTw=="
     )
 
 
@@ -69,8 +69,8 @@ def test_official_mcp_csharp_sdk_example_uses_real_jsonrpc_transport():
         'NewLine = "\\n"',
         'contract_evidence_sha256 = evidenceSha256',
         '"cc32c0e1f9648e66cb81c1fc28862014b660d4714a477ec75316352367db273c"',
-        '"5dfa08c2cd3093895614a89a864415cb15de8bba8e8dd2496e30676faa9bffd3"',
-        '"0c5028dddac8da8a42f2126e6711d6ae4101ca1da3e8740840c4e386abff9821"',
+        '"024bbc0bc7129ce36ea9d235e4a491ce3129302ff05e5f1cd756b2feccbc9aeb"',
+        '"f262cd9e00a1f379cc24633e942c7eef007fe1a1ffb4dde786b8909980c3292a"',
         'jsonrpc_framing_exercised = true',
         'wire_capture_retained = false',
         'independent_adoption = false',
@@ -109,9 +109,9 @@ def test_ci_executes_validates_and_preserves_the_csharp_sdk_evidence():
         "dotnet format McpCsharpEvidence.csproj --no-restore --verify-no-changes",
         "dotnet run --no-build --configuration Release --artifacts-path",
         "profile: mcp-2026-07-28",
-        "success: qzx-mcp-csharp-sdk-v2.4.1-evidence/success.json",
-        "qzx-mcp-csharp-sdk-v2.4.1-conformance.json",
-        "name: qzx-mcp-csharp-sdk-v2.4.1-evidence",
+        "success: qzx-mcp-csharp-sdk-v2.5.0-evidence/success.json",
+        "qzx-mcp-csharp-sdk-v2.5.0-conformance.json",
+        "name: qzx-mcp-csharp-sdk-v2.5.0-evidence",
         "examples/result_contract/mcp-csharp-sdk-v2/Program.cs",
         "retention-days: 14",
     ):

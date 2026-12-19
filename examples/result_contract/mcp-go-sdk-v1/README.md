@@ -1,8 +1,8 @@
-# Official MCP Go SDK v1.9.0 interoperability evidence
+# Official MCP Go SDK v1.9.1 interoperability evidence
 
 This QZX-maintained reference executes one successful and one failed tool call
 through the [official MCP Go SDK](https://github.com/modelcontextprotocol/go-sdk)
-stable release `v1.9.0`. The official client and server negotiate MCP
+stable release `v1.9.1`. The official client and server negotiate MCP
 `2025-11-25` and communicate through the SDK's paired in-memory transport,
 which exercises newline-delimited JSON-RPC framing. The server explicitly
 restricts the offered protocol revisions to `2025-11-25`, because the SDK also
@@ -23,7 +23,7 @@ created and maintained by the QZX project.
 - the server builds every result explicitly through `server.AddTool` with a
   typed `mcp.CallToolResult`, so a failed result still carries both
   `structuredContent` and the backwards-compatible text block: since go-sdk
-  `v1.9.0` the handler path drops `structuredContent` whenever `isError` is
+  `v1.9.1` the handler path drops `structuredContent` whenever `isError` is
   true, and the example compensates instead of inheriting that gap;
 - the official client observes a successful result and an `isError: true`
   failed result that both pass the public QZX evidence validator;
@@ -49,7 +49,7 @@ CPython 3.13:
 ```powershell
 $env:GOMODCACHE = Join-Path $env:LOCALAPPDATA "ValisIdealis\QZX\dependencies\go-mod-cache"
 $env:GOCACHE = Join-Path $env:LOCALAPPDATA "ValisIdealis\QZX\cache\go-build"
-$evidence = Join-Path $env:TEMP "ValisIdealis\QZX\runs\mcp-go-sdk-v1.9.0-evidence"
+$evidence = Join-Path $env:TEMP "ValisIdealis\QZX\runs\mcp-go-sdk-v1.9.1-evidence"
 go -C examples/result_contract/mcp-go-sdk-v1 run -mod=readonly . $evidence
 go -C examples/result_contract/mcp-go-sdk-v1 mod verify
 python -B scripts/validate_result_contract_evidence.py `
@@ -66,7 +66,7 @@ python -B scripts/validate_result_contract_evidence.py `
 ```bash
 export GOMODCACHE="${XDG_CACHE_HOME:-$HOME/.cache}/ValisIdealis/QZX/dependencies/go-mod-cache"
 export GOCACHE="${XDG_CACHE_HOME:-$HOME/.cache}/ValisIdealis/QZX/cache/go-build"
-evidence="${TMPDIR:-/tmp}/ValisIdealis/QZX/runs/mcp-go-sdk-v1.9.0-evidence"
+evidence="${TMPDIR:-/tmp}/ValisIdealis/QZX/runs/mcp-go-sdk-v1.9.1-evidence"
 go -C examples/result_contract/mcp-go-sdk-v1 run -mod=readonly . "$evidence"
 go -C examples/result_contract/mcp-go-sdk-v1 mod verify
 python3.13 -B scripts/validate_result_contract_evidence.py \

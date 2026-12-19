@@ -1,16 +1,16 @@
 com.qzxproject.evidence:mcp-java-sdk-evidence:jar:1.0.0
-+- io.modelcontextprotocol.sdk:mcp:jar:2.2.0:compile
-|  +- io.modelcontextprotocol.sdk:mcp-json-jackson3:jar:2.2.0:compile
++- io.modelcontextprotocol.sdk:mcp:jar:2.2.1:compile
+|  +- io.modelcontextprotocol.sdk:mcp-json-jackson3:jar:2.2.1:compile
 |  |  \- com.networknt:json-schema-validator:jar:3.0.8:compile
 |  |     \- com.ethlo.time:itu:jar:1.14.0:compile
-|  \- io.modelcontextprotocol.sdk:mcp-core:jar:2.2.0:compile
-|     +- org.jspecify:jspecify:jar:1.0.0:compile
-|     \- io.projectreactor:reactor-core:jar:3.9.0-RC1:compile
+|  \- io.modelcontextprotocol.sdk:mcp-core:jar:2.2.1:compile
+|     +- org.jspecify:jspecify:jar:1.0.1:compile
+|     \- io.projectreactor:reactor-core:jar:3.9.0:compile
 |        \- org.reactivestreams:reactive-streams:jar:1.0.4:compile
-+- tools.jackson.core:jackson-databind:jar:3.3.0:compile
++- tools.jackson.core:jackson-databind:jar:3.3.1:compile
 |  +- com.fasterxml.jackson.core:jackson-annotations:jar:2.23:compile
-|  \- tools.jackson.core:jackson-core:jar:3.3.0:compile
-+- tools.jackson.dataformat:jackson-dataformat-yaml:jar:3.3.0:compile
+|  \- tools.jackson.core:jackson-core:jar:3.3.1:compile
++- tools.jackson.dataformat:jackson-dataformat-yaml:jar:3.3.1:compile
 |  \- org.snakeyaml:snakeyaml-engine:jar:3.0.1:compile
 \- org.slf4j:slf4j-nop:jar:2.0.20:runtime
    \- org.slf4j:slf4j-api:jar:2.0.20:compile
