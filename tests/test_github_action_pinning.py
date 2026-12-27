@@ -15,6 +15,7 @@ ROOT_ACTION = REPOSITORY_ROOT / "action.yml"
 NESTED_ACTION = GITHUB_ROOT / "actions" / "result-contract-conformance" / "action.yml"
 DEPENDABOT_CONFIG = GITHUB_ROOT / "dependabot.yml"
 SCORECARD_WORKFLOW = GITHUB_ROOT / "workflows" / "scorecard-analysis.yml"
+MCP_REGISTRY_WORKFLOW = GITHUB_ROOT / "workflows" / "publish-mcp-registry.yml"
 FULL_COMMIT_SHA = re.compile(r"^[0-9a-f]{40}$")
 
 
@@ -108,10 +109,10 @@ def test_workflow_branch_pushes_do_not_duplicate_pull_request_ci():
     )
 
 
-def _scorecard_job_permissions(text: str) -> set[tuple[str, str]]:
-    """Return the explicit job-level Scorecard permissions."""
+def _job_permissions(text: str) -> set[tuple[str, str]]:
+    """Return the explicit job-level permissions of a single-job workflow."""
     job_permissions = re.search(
-        r"(?ms)^    permissions:\n(?P<body>.*?)(?=^    steps:\n)",
+        r"(?ms)^    permissions:\n(?P<body>.*?)(?=^    (?:env|steps):\n)",
         text,
     )
     assert job_permissions is not None
@@ -152,7 +153,7 @@ def test_scorecard_workflow_is_publishable_and_least_privilege():
     assert "  pull_request:\n" not in text
     assert "  workflow_dispatch:\n" not in text
     assert "\npermissions: read-all\n" in text
-    assert _scorecard_job_permissions(text) == {
+    assert _job_permissions(text) == {
         ("actions", "read"),
         ("contents", "read"),
         ("security-events", "write"),
@@ -171,6 +172,26 @@ def test_scorecard_workflow_is_publishable_and_least_privilege():
         "actions/upload-artifact",
         "github/codeql-action/upload-sarif",
     ]
+
+
+def test_mcp_registry_workflow_is_verified_and_least_privilege():
+    """Register releases with GitHub's identity, never with a stored token."""
+
+    text = MCP_REGISTRY_WORKFLOW.read_text(encoding="utf-8")
+
+    assert "\npermissions:\n  contents: read\n" in text
+    assert _job_permissions(text) == {("contents", "read"), ("id-token", "write")}
+    assert "pull_request" not in text
+    assert "secrets." not in text
+    assert "          persist-credentials: false\n" in text
+    assert "login github-oidc\n" in text
+    assert re.search(r"MCP_PUBLISHER_VERSION: v\d+\.\d+\.\d+\n", text)
+    assert text.index("cosign verify-blob") < text.index("tar xzf")
+    assert _external_actions_in_text(text) == [
+        "actions/checkout",
+        "sigstore/cosign-installer",
+    ]
+
 
 def test_root_action_matches_nested_compatibility_entrypoint():
     """Keep the new root Action and the historical nested entrypoint equivalent."""

@@ -1,0 +1,83 @@
+name: Publish to the MCP Registry
+
+# The release transaction advances main only after PyPI serves the version in
+# server.json, so a push to main is the first safe moment to register it.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qzx-mcp-registry
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Register the published version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # Prove to the registry that this repository owns io.github.alesanGreat.
+      id-token: write
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.45
+      REGISTRY_URL: https://registry.modelcontextprotocol.io
+    steps:
+      - name: Check out the public source revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Check whether this version is already registered
+        id: registry
+        run: |
+          set -euo pipefail
+          name="$(jq -er '.name | @uri' server.json)"
+          version="$(jq -er '.version | @uri' server.json)"
+          url="${REGISTRY_URL}/v0.1/servers/${name}/versions/${version}"
+          status="$(curl --silent --show-error --retry 4 --max-time 30 --output /dev/null --write-out '%{http_code}' "$url")"
+          case "$status" in
+            200) echo "registered=true" >> "$GITHUB_OUTPUT" ;;
+            404) echo "registered=false" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::The MCP Registry answered HTTP ${status}."; exit 1 ;;
+          esac
+          echo "url=${url}" >> "$GITHUB_OUTPUT"
+
+      - name: Install cosign
+        if: steps.registry.outputs.registered == 'false'
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - name: Download and verify mcp-publisher
+        if: steps.registry.outputs.registered == 'false'
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          releases="https://github.com/modelcontextprotocol/registry"
+          base_url="${releases}/releases/download/${MCP_PUBLISHER_VERSION}"
+          cd "$RUNNER_TEMP"
+          for file in "$archive" "$archive.sigstore.json"; do
+            curl --fail --location --silent --show-error --retry 4 --output "$file" "$base_url/$file"
+          done
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "${releases}/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+
+      - name: Publish server.json
+        if: steps.registry.outputs.registered == 'false'
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc
+          "$RUNNER_TEMP/mcp-publisher" publish
+
+      - name: Confirm that the registry serves this version
+        env:
+          SERVER_URL: ${{ steps.registry.outputs.url }}
+        run: curl --fail --silent --show-error --retry 6 --retry-all-errors --max-time 30 "$SERVER_URL"
