@@ -1,11 +1,14 @@
 name: Publish to the MCP Registry
 
-# The release transaction advances main only after PyPI serves the version in
-# server.json, so a push to main is the first safe moment to register it.
+# The registry accepts a version only after PyPI serves it. A release pushes main
+# first, so that run finds nothing to do; the release transaction dispatches this
+# workflow at the end, and the daily run covers a registry outage.
 on:
   push:
     branches:
       - main
+  schedule:
+    - cron: "41 9 * * *"
   workflow_dispatch:
 
 permissions:
@@ -33,27 +36,33 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check whether this version is already registered
+      - name: Check what PyPI and the registry already serve
         id: registry
         run: |
           set -euo pipefail
+          status_of() {
+            curl --silent --show-error --retry 4 --max-time 30 --output /dev/null --write-out '%{http_code}' "$1"
+          }
           name="$(jq -er '.name | @uri' server.json)"
           version="$(jq -er '.version | @uri' server.json)"
           url="${REGISTRY_URL}/v0.1/servers/${name}/versions/${version}"
-          status="$(curl --silent --show-error --retry 4 --max-time 30 --output /dev/null --write-out '%{http_code}' "$url")"
-          case "$status" in
-            200) echo "registered=true" >> "$GITHUB_OUTPUT" ;;
-            404) echo "registered=false" >> "$GITHUB_OUTPUT" ;;
-            *) echo "::error::The MCP Registry answered HTTP ${status}."; exit 1 ;;
+          pypi="$(status_of "https://pypi.org/pypi/qzx/${version}/json")"
+          registry="$(status_of "$url")"
+          case "$pypi $registry" in
+            "200 200") state=registered ;;
+            "200 404") state=pending ;;
+            "404 "*) state=unreleased; echo "::notice::PyPI does not serve ${version} yet." ;;
+            *) echo "::error::PyPI answered HTTP ${pypi} and the MCP Registry HTTP ${registry}."; exit 1 ;;
           esac
+          echo "state=${state}" >> "$GITHUB_OUTPUT"
           echo "url=${url}" >> "$GITHUB_OUTPUT"
 
       - name: Install cosign
-        if: steps.registry.outputs.registered == 'false'
+        if: steps.registry.outputs.state == 'pending'
         uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
 
       - name: Download and verify mcp-publisher
-        if: steps.registry.outputs.registered == 'false'
+        if: steps.registry.outputs.state == 'pending'
         run: |
           set -euo pipefail
           archive="mcp-publisher_linux_amd64.tar.gz"
@@ -71,13 +80,14 @@ jobs:
           tar xzf "$archive" mcp-publisher
 
       - name: Publish server.json
-        if: steps.registry.outputs.registered == 'false'
+        if: steps.registry.outputs.state == 'pending'
         run: |
           set -euo pipefail
           "$RUNNER_TEMP/mcp-publisher" login github-oidc
           "$RUNNER_TEMP/mcp-publisher" publish
 
       - name: Confirm that the registry serves this version
+        if: steps.registry.outputs.state != 'unreleased'
         env:
           SERVER_URL: ${{ steps.registry.outputs.url }}
         run: curl --fail --silent --show-error --retry 6 --retry-all-errors --max-time 30 "$SERVER_URL"
