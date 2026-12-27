@@ -5,6 +5,24 @@ checkout. Changing this file does not publish a package or create a release.
 
 ## Unreleased
 
+## 0.2.2.0.18 — 2026-12-27
+
+<!-- qzx-release-summary-en:
+This Alpha release fixes runScript inside Linux containers. When a script reached its time limit and had started other processes, QZX could stop with an internal error instead of returning the timeout result. This happened in containers whose first process does not clean up finished processes, such as Docker without the --init option. QZX now reads the real state of each process and reports that everything stopped. The 89 CLI commands and the 26 MCP tools are unchanged.
+-->
+<!-- qzx-release-summary-es:
+Esta versión Alpha corrige runScript dentro de contenedores Linux. Cuando un script llegaba a su límite de tiempo y había iniciado otros procesos, QZX podía detenerse con un error interno en vez de devolver el resultado de tiempo agotado. Ocurría en contenedores cuyo primer proceso no limpia los procesos terminados, como Docker sin la opción --init. Ahora QZX lee el estado real de cada proceso e informa que todo se detuvo. Los 89 comandos de la CLI y las 26 herramientas MCP no cambian.
+-->
+
+### Fixed
+
+- `runScript` returns its `script_timeout` result in Linux containers without an
+  init that reaps orphans. Killed descendants stay there as zombies, and asking
+  the kernel about the reaped script leader failed with `EINVAL`. A zombie now
+  counts as stopped, because it no longer runs.
+
+QZX — Quick Zap Exchange, created and maintained by Alejandro Sánchez.
+
 ## 0.2.2.0.17 — 2026-12-26
 
 <!-- qzx-release-summary-en:

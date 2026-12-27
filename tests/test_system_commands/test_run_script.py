@@ -5,7 +5,16 @@ import sys
 
 import psutil
 
+from qzx.commands.system._script_process_control import posix_processes_exited
 from qzx.commands.system.run_script import RunScriptCommand
+
+
+def _still_runs(process_id):
+    """A zombie waits to be reaped by its parent; it no longer runs."""
+    try:
+        return psutil.Process(process_id).status() != psutil.STATUS_ZOMBIE
+    except psutil.NoSuchProcess:
+        return False
 
 
 def test_python_script_output_and_arguments_are_structured(tmp_path):
@@ -155,7 +164,7 @@ def test_timeout_terminates_a_spawned_child_process(tmp_path):
     assert result["execution"]["termination"]["process_tree_confirmed"] is True
     assert result["execution"]["termination"]["root_process_stopped"] is True
     try:
-        assert not psutil.pid_exists(child_pid)
+        assert not _still_runs(child_pid)
     finally:
         try:
             leaked_child = psutil.Process(child_pid)
@@ -163,6 +172,34 @@ def test_timeout_terminates_a_spawned_child_process(tmp_path):
             leaked_child.wait(timeout=5)
         except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.TimeoutExpired):
             pass
+
+
+class _ObservedProcess:
+    """Explicit stand-in for a process whose state the test decides."""
+
+    def __init__(self, status):
+        self._status = status
+
+    def is_running(self):
+        return self._status is not None
+
+    def status(self):
+        if isinstance(self._status, Exception):
+            raise self._status
+        return self._status
+
+
+def test_orphans_that_nobody_reaps_count_as_stopped():
+    # A container whose first process does not reap orphans keeps them as zombies.
+    reaped = _ObservedProcess(None)
+    vanished = _ObservedProcess(psutil.NoSuchProcess(1))
+    zombie = _ObservedProcess(psutil.STATUS_ZOMBIE)
+    sleeping = _ObservedProcess(psutil.STATUS_SLEEPING)
+    hidden = _ObservedProcess(psutil.AccessDenied(1))
+
+    assert posix_processes_exited([reaped, vanished, zombie], 0.05) is True
+    assert posix_processes_exited([zombie, sleeping], 0.05) is False
+    assert posix_processes_exited([hidden], 0.05) is False
 
 
 def test_unsupported_and_missing_scripts_fail_without_execution(tmp_path):

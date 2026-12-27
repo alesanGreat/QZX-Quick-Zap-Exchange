@@ -6,6 +6,9 @@ import os
 import shutil
 import signal
 import subprocess
+import time
+
+import psutil
 
 
 def terminate_process_tree(process, observe_tree, confirm_stopped):
@@ -30,6 +33,30 @@ def terminate_process_tree(process, observe_tree, confirm_stopped):
         "process_tree_confirmed": process_tree_confirmed,
         "root_process_stopped": process.poll() is not None,
     }
+
+
+def posix_processes_exited(processes, timeout_seconds):
+    """Report whether every observed process stopped running before the deadline.
+
+    A container without an init that reaps orphans keeps killed descendants as
+    zombies. They no longer run, and waiting on the reaped script leader through
+    a pidfd fails with EINVAL there, so the process state is read instead.
+    """
+    deadline = time.monotonic() + timeout_seconds
+    while not all(_posix_process_exited(process) for process in processes):
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(0.02)
+    return True
+
+
+def _posix_process_exited(process):
+    try:
+        return not process.is_running() or process.status() == psutil.STATUS_ZOMBIE
+    except psutil.NoSuchProcess:
+        return True
+    except psutil.Error:
+        return False
 
 
 def _terminate_windows_tree(process):

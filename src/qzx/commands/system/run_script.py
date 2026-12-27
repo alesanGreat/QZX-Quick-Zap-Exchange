@@ -14,7 +14,10 @@ import threading
 import psutil
 
 from qzx.commands.system._script_execution_workflow import execute_script
-from qzx.commands.system._script_process_control import terminate_process_tree
+from qzx.commands.system._script_process_control import (
+    posix_processes_exited,
+    terminate_process_tree,
+)
 from qzx.core.command_base import CommandBase
 
 
@@ -218,6 +221,8 @@ class RunScriptCommand(CommandBase):
         """Confirm that every process captured before termination has exited."""
         if not processes:
             return False
+        if os.name != "nt":
+            return posix_processes_exited(processes, timeout_seconds)
         try:
             _gone, alive = psutil.wait_procs(processes, timeout=timeout_seconds)
         except (psutil.Error, ValueError):
