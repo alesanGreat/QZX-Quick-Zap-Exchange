@@ -20,6 +20,7 @@ from scripts.public_surface_parity_helpers import (
     github_api,
     manifest_command_names,
     manifest_onboarding,
+    packaged_paths_changed_since,
 )
 
 
@@ -159,14 +160,7 @@ def _github_release_checks(checks, context, get_json, get_bytes):
             release,
             get_bytes,
         )
-        commit = dereference_tag_commit(context["tag_name"], get_json)
-        append_check(
-            checks,
-            surface="github_release",
-            name="tag_source_commit",
-            expected=context["expected_commit"],
-            actual=commit,
-        )
+        _github_tag_check(checks, context, get_json)
         return digests
     except Exception as error:
         append_surface_error(
@@ -175,6 +169,25 @@ def _github_release_checks(checks, context, get_json, get_bytes):
             error=error,
         )
         return {}
+
+
+def _github_tag_check(checks, context, get_json):
+    """Require the tagged commit, or a later one that leaves the package intact."""
+    commit = context["expected_commit"]
+    tag_commit = dereference_tag_commit(context["tag_name"], get_json)
+    changed = (
+        []
+        if tag_commit == commit
+        else packaged_paths_changed_since(tag_commit, commit, get_json)
+    )
+    append_check(
+        checks,
+        surface="github_release",
+        name="packaged_source_unchanged_since_tag",
+        expected=[],
+        actual=changed,
+        detail=f"Tag {context['tag_name']} points to {tag_commit}.",
+    )
 
 
 def _github_release_metadata(checks, context, release):

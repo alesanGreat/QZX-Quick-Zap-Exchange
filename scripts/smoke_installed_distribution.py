@@ -13,6 +13,14 @@ import tempfile
 import venv
 
 
+def _temporary_directory(prefix: str) -> tempfile.TemporaryDirectory:
+    """Return a scratch directory whose cleanup cannot fail a passed smoke test.
+
+    On Windows an antivirus scan can keep a new file open for a moment.
+    """
+    return tempfile.TemporaryDirectory(prefix=prefix, ignore_cleanup_errors=True)
+
+
 def _venv_python(environment_root: Path) -> Path:
     if os.name == "nt":
         return environment_root / "Scripts" / "python.exe"
@@ -118,7 +126,7 @@ def _smoke_installed_environment(expected_prefix: Path) -> dict:
         f"QZX imported from {package_file}, outside installed prefix {expected_prefix}",
     )
 
-    with tempfile.TemporaryDirectory(prefix="qzx-installed-cli-") as temporary:
+    with _temporary_directory("qzx-installed-cli-") as temporary:
         root = Path(temporary)
         _create_installed_smoke_fixtures(root)
         checks = {}
@@ -258,7 +266,7 @@ def _find_one_wheel(dist_dir: Path) -> Path:
 def _install_and_smoke(dist_dir: Path) -> dict:
     wheel = _find_one_wheel(dist_dir)
     script = Path(__file__).resolve()
-    with tempfile.TemporaryDirectory(prefix="qzx-wheel-environment-") as temporary:
+    with _temporary_directory("qzx-wheel-environment-") as temporary:
         environment_root = Path(temporary) / "venv"
         venv.EnvBuilder(
             with_pip=True,

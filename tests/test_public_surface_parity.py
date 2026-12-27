@@ -438,6 +438,44 @@ def test_annotated_release_tag_is_dereferenced_to_its_commit():
     assert result["success"] is True
 
 
+@pytest.mark.parametrize(
+    ("files", "status", "synchronized"),
+    [
+        ([{"filename": "docs/telemetry.md"}, {"filename": "README.md"}], "ahead", True),
+        ([{"filename": "src/qzx/__init__.py"}], "ahead", False),
+        (
+            [{"filename": "docs/moved.py", "previous_filename": "src/qzx/moved.py"}],
+            "ahead",
+            False,
+        ),
+        ([], "diverged", False),
+        ([{"filename": f"docs/{n}.md"} for n in range(300)], "ahead", False),
+    ],
+)
+def test_main_may_pass_the_tag_only_without_touching_the_package(
+    files, status, synchronized
+):
+    parity = _load_module()
+    responses = _responses()
+    tagged = "4" * 40
+    responses[f"git/ref/tags/v{VERSION}"] = {
+        "object": {"type": "commit", "sha": tagged}
+    }
+    responses[f"compare/{tagged}...{COMMIT}"] = {"status": status, "files": files}
+
+    assert _verify(parity, responses)["success"] is synchronized
+
+
+def test_paths_that_may_change_after_a_release_are_not_packaged():
+    _load_module()
+    from scripts.unpackaged_paths import EXACT_PATHS
+
+    manifest = (REPOSITORY_ROOT / "MANIFEST.in").read_text(encoding="utf-8")
+    for path in EXACT_PATHS:
+        assert (REPOSITORY_ROOT / path).is_file(), path
+        assert f"include {path}\n" not in manifest, path
+
+
 def test_scheduled_and_main_push_workflow_runs_the_parity_gate():
     workflow = WORKFLOW_PATH.read_text(encoding="utf-8")
 

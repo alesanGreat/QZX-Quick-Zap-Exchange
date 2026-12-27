@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import json
 from pathlib import Path
+import shutil
 
 import pytest
 
@@ -106,6 +107,16 @@ def test_import_prefix_check_does_not_use_fragile_string_prefixes(tmp_path):
 
     assert smoke._is_within(package, prefix) is True
     assert smoke._is_within(lookalike, prefix) is False
+
+
+def test_file_in_use_during_cleanup_does_not_fail_a_passed_smoke():
+    """Windows refuses to delete an open file; other systems simply delete it."""
+    smoke = _load_smoke_module()
+
+    with smoke._temporary_directory("qzx-cleanup-") as temporary:
+        in_use = (Path(temporary) / "in-use.pyc").open("wb")
+    in_use.close()
+    shutil.rmtree(temporary, ignore_errors=True)
 
 
 def test_missing_wheel_failure_is_machine_readable(tmp_path, capsys):

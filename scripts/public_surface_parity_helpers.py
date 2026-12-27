@@ -6,10 +6,14 @@ import json
 from typing import Any
 from urllib.parse import quote
 
+from scripts.unpackaged_paths import may_change_after_release
+
 
 GITHUB_REPOSITORY = "alesanGreat/QZX-Quick-Zap-Exchange"
 WEBSITE_COMMANDS_URL = "https://qzx.yumbale.com/data/commands.json"
 PYPI_PROJECT = "qzx"
+# GitHub lists at most this many files in one comparison.
+MAX_COMPARED_FILES = 300
 MAX_METADATA_MEMBER_BYTES = 8 * 1024 * 1024
 COMMAND_INDEX_MEMBER = "qzx/resources/command-index.json"
 PRODUCT_MANIFEST_MEMBER = "qzx/resources/product-manifest.json"
@@ -229,6 +233,26 @@ def dereference_tag_commit(tag_name, get_json):
     if not isinstance(commit, str) or len(commit) != 40:
         raise ValueError("Tag does not expose a full commit SHA.")
     return commit
+
+
+def packaged_paths_changed_since(tag_commit, commit, get_json):
+    """Return the packaged paths that changed on main after the release tag."""
+    comparison = get_json(github_api(f"compare/{tag_commit}...{commit}"))
+    if comparison.get("status") != "ahead":
+        raise ValueError(
+            f"Commit {commit} is not a descendant of the release tag: "
+            f"{comparison.get('status')!r}."
+        )
+    files = comparison["files"]
+    if len(files) >= MAX_COMPARED_FILES:
+        raise ValueError("Too many files changed since the release tag to compare.")
+    paths = {
+        item[field]
+        for item in files
+        for field in ("filename", "previous_filename")
+        if item.get(field)
+    }
+    return sorted(path for path in paths if not may_change_after_release(path))
 
 
 def download_record_bytes(
