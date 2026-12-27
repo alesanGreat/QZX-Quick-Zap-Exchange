@@ -154,6 +154,8 @@ setup(
         "devops",
         "interoperability",
         "json-schema",
+        "mcp-server",
+        "model-context-protocol",
         "structured-json",
         "system-administration",
     ],
@@ -196,7 +198,7 @@ setup(
     cmdclass={"sdist": QzxSdist},
     entry_points={
         "console_scripts": [
-            "qzx=qzx:main",
+            "qzx=qzx.launcher:main",
         ],
     },
     include_package_data=True,

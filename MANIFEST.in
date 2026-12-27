@@ -43,6 +43,7 @@ include docs/philosophy.md
 include docs/command-lifecycle.md
 include docs/golden-core.md
 include docs/installing-qzx.md
+include docs/mcp-server.md
 include docs/python-compatibility-policy.md
 recursive-include docs/release-quality *.json
 include docs/result-contract-adoption.md

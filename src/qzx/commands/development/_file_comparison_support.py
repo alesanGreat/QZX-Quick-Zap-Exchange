@@ -63,6 +63,20 @@ def looks_binary(data):
     return controls / len(sample) > 0.10
 
 
+def _common_encoding_name(data, text, encoding):
+    """Prefer windows-1252 when it yields exactly the same characters.
+
+    A short text such as "café" is identical in windows-1250 and windows-1252, so
+    the detector can only guess which one was used.
+    """
+    if encoding in {"iso-8859-1", "windows-1252"}:
+        return encoding
+    try:
+        return "windows-1252" if data.decode("windows-1252") == text else encoding
+    except UnicodeDecodeError:
+        return encoding
+
+
 def decode_text(command_class, data, detect_encoding=chardet.detect):
     if not data:
         return "", "utf-8", 1.0
@@ -83,7 +97,9 @@ def decode_text(command_class, data, detect_encoding=chardet.detect):
             confidence = float(detection.get("confidence"))
             if not isinstance(encoding, str) or not 0 <= confidence <= 1:
                 return None, None, None
-            return data.decode(encoding), encoding.lower(), round(confidence, 4)
+            text = data.decode(encoding)
+            name = _common_encoding_name(data, text, encoding.lower())
+            return text, name, round(confidence, 4)
         except (TypeError, ValueError, LookupError, UnicodeDecodeError):
             return None, None, None
 

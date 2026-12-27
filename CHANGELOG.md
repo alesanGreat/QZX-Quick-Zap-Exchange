@@ -5,6 +5,44 @@ checkout. Changing this file does not publish a package or create a release.
 
 ## Unreleased
 
+## 0.2.2.0.17 — 2026-12-26
+
+<!-- qzx-release-summary-en:
+This Alpha release adds a built-in, read-only MCP server. Claude Code, Codex, Gemini CLI, Cursor, VS Code and other MCP clients can connect with one line, "qzx mcp", and use 26 QZX diagnostics as tools for projects, files, disk space, processes, ports and websites. The server runs locally, needs no account or API key, and cannot modify your files. The 89 CLI commands are unchanged.
+-->
+<!-- qzx-release-summary-es:
+Esta versión Alpha incorpora un servidor MCP propio de solo lectura. Claude Code, Codex, Gemini CLI, Cursor, VS Code y otros clientes MCP se conectan con una línea, "qzx mcp", y usan 26 diagnósticos de QZX como herramientas para proyectos, archivos, espacio en disco, procesos, puertos y sitios web. El servidor se ejecuta en tu equipo, no necesita cuenta ni clave de API y no puede modificar tus archivos. Los 89 comandos de la CLI no cambian.
+-->
+
+### Built-in MCP server
+
+- `qzx mcp` serves 26 read-only commands over standard input and output. For
+  example, `claude mcp add qzx -- qzx mcp` connects Claude Code.
+- The tool list is fixed: commands that write, delete, deploy or stop processes
+  are not available through MCP. Arguments are passed as data, so a value can
+  never turn into a safety-bypass option.
+- `getSystemInfo` never returns environment-variable values through MCP.
+- `--tools NAME,NAME` exposes only the tools you need and saves agent context.
+- MCP revisions 2026-07-28, 2025-11-25 and 2025-06-18 are supported. Every result
+  carries the QZX Result Contract v1 in `structuredContent`.
+- Running `qzx mcp` in a terminal prints the connection instructions. The full
+  guide is `docs/mcp-server.md`.
+
+### Fixed
+
+- `compareFiles` reports `windows-1252` when a short text reads the same in that
+  encoding. With chardet 7.8 a file containing only "café" was reported as
+  `windows-1250`. The compared text does not change.
+
+### Maintenance
+
+- The Java interoperability example moves to Jackson 3.3.1, and the README no
+  longer describes the paged `readFile` as unreleased.
+- The release workflow runs the test suite on Windows before anything reaches
+  PyPI.
+
+QZX — Quick Zap Exchange, created and maintained by Alejandro Sánchez.
+
 ## 0.2.2.0.16 — 2026-12-12
 
 <!-- qzx-release-summary-en:

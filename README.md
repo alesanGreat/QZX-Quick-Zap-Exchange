@@ -87,16 +87,31 @@ second filters the installed catalog; the third exposes parameters, examples,
 maturity, and safety before execution. Use `qzx welcome true` only when detailed
 host information is explicitly wanted.
 
-### Continue with Codex, Claude Code, Gemini CLI, or another coding agent
+### Connect Claude Code, Codex, Gemini CLI, or another agent
 
-A terminal-capable agent can call QZX as a documented CLI; no dedicated QZX
-plugin is required. The measurable
+<!-- mcp-name: io.github.alesanGreat/qzx -->
+
+QZX includes a read-only [MCP server](docs/mcp-server.md) with 26 diagnostic
+tools for projects, files, disk space, processes, ports and websites. Run the
+line for your agent:
+
+```bash
+claude mcp add qzx -- qzx mcp
+codex mcp add qzx -- qzx mcp
+gemini mcp add qzx qzx mcp
+```
+
+Other clients use `qzx` as the command and `mcp` as its argument. The server
+runs on your computer and needs no account or API key. It cannot modify files,
+but it can read any file that your user account can read.
+
+An agent that can use a terminal can also call QZX directly. The
 [AI-agent quickstart](https://qzx.yumbale.com/en/ai-agent-quickstart?qzx_ref=github_readme_agent)
 shows a read-only project briefing workflow and a copyable instruction block for
 project mechanisms such as `AGENTS.md`, `CLAUDE.md`, and `GEMINI.md`. The
 installed QZX catalog remains the source of truth for available commands.
 
-This source release is QZX `0.2.2.0.16` and requires Python `>=3.11`.
+This source release is QZX `0.2.2.0.17` and requires Python `>=3.11`.
 The published QZX distribution uses pip's normal installation channel while the
 product itself remains Alpha software. PyPI is authoritative for the published
 package, and `qzx version --json` is authoritative for what is installed.
@@ -117,7 +132,7 @@ above 3.11 merely to use newer syntax or simplify development; see the
 
 | Source | Version | Python | Command surface |
 |---|---:|---:|---|
-| Source release described here | `0.2.2.0.16` | `>=3.11`; standard CPython 3.13.x is the cross-platform certification runtime | 89 canonical commands in the generated command index |
+| Source release described here | `0.2.2.0.17` | `>=3.11`; standard CPython 3.13.x is the cross-platform certification runtime | 89 canonical commands in the generated command index |
 
 PyPI is authoritative for what `pip install qzx` installs. The installed
 runtime is authoritative for its own command list.
@@ -169,11 +184,10 @@ result semantics, the underlying probes, platform notes, and links to the
 public disk-space guide.
 
 
-## Read text in bounded pages (development preview)
+## Read text in bounded pages
 
-The development checkout adds lossless Unicode reads, byte budgets, explicit
-continuation and file-change guards to `readFile`. This upgrade is **not in
-the published 0.2.2.0.9 package**. Try the self-checking example from this checkout:
+`readFile` provides lossless Unicode reads, byte budgets, explicit continuation
+and file-change guards. Try the self-checking example from a source checkout:
 
 ```console
 python examples/read_file_pages.py --demo --page-bytes 32

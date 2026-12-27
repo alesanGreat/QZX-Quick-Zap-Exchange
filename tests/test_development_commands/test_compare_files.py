@@ -160,6 +160,19 @@ def test_non_utf8_text_is_decoded_strictly_and_compared(tmp_path):
     assert "\ufffd" not in result["diff"]
 
 
+def test_encoding_name_only_changes_when_the_characters_are_the_same():
+    def decode(data, encoding):
+        detected = {"encoding": encoding, "confidence": 0.03}
+        return CompareFilesCommand._decode_text(data, detect_encoding=lambda _data: detected)
+
+    assert decode("café".encode("cp1250"), "Windows-1250") == ("café", "windows-1252", 0.03)
+    assert decode("źródło".encode("cp1250"), "Windows-1250") == (
+        "źródło",
+        "windows-1250",
+        0.03,
+    )
+
+
 def test_malformed_encoding_confidence_does_not_crash_comparison(tmp_path):
     class MalformedDetectorCommand(CompareFilesCommand):
         @classmethod
