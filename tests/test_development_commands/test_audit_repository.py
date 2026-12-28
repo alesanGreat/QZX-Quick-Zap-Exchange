@@ -325,14 +325,16 @@ class TestAuditRepositoryContentAndLinks:
         result = command.execute(path=str(tmp_path))
 
         assert result["success"] is True
-        assert command.requested_urls == [
+        expected = [
             "https://example.com.attacker.dev/guide",
             "https://invalid.example.dev/?next=example.com",
             "https://localhost.attacker.dev/",
         ]
+        # Different sites are requested in parallel; the report keeps file order.
+        assert sorted(command.requested_urls) == expected
         assert [
             finding["link"] for finding in result["details"]["broken_links"]
-        ] == command.requested_urls
+        ] == expected
 
     def test_repeated_external_links_are_checked_once_per_audit(self, tmp_path):
         (tmp_path / "LICENSE").write_text("MIT License", encoding="utf-8")
