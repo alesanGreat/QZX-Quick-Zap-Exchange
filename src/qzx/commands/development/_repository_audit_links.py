@@ -3,13 +3,20 @@
 from concurrent.futures import ThreadPoolExecutor
 import os
 import re
+import urllib.error
 import urllib.parse
 import urllib.request
 
 from ._repository_audit_results import record_finding, record_scan_issue
 
 MAX_LINK_CHECK_WORKERS = 8
-MIN_PARALLEL_HTTP_LINKS = 4
+MIN_PARALLEL_HOSTS = 2
+# Each site receives one request at a time and fewer than 50 per minute, so an
+# audit does not look like an attack to the sites that a project links to.
+HOST_PAUSE_SECONDS = 1.25
+MAX_LINKS_PER_HOST = 40
+# An outcome is (broken, reason); None means that the link was not checked.
+THROTTLED = (None, "The site asked for fewer requests (HTTP 429)")
 
 
 def _local_link_path(link, root, repository):
@@ -37,6 +44,9 @@ def _inspect_http_link(command, link, parsed):
             if response.status >= 400:
                 return True, f"HTTP {response.status}"
             return False, ""
+    except urllib.error.HTTPError as exc:
+        exc.close()
+        return THROTTLED if exc.code == 429 else (True, str(exc))
     except Exception as exc:
         return True, str(exc)
 
@@ -60,7 +70,10 @@ def _inspect_link(command, link, root, repository):
 
 
 def _http_cache_key(link):
-    return link if link.casefold().startswith(("http://", "https://")) else None
+    """Identify one page: a fragment never reaches the server."""
+    if link.casefold().startswith(("http://", "https://")):
+        return link.split("#", 1)[0]
+    return None
 
 
 def _requires_network_fetch(command, link):
@@ -77,30 +90,56 @@ def _requires_network_fetch(command, link):
     return parsed.hostname is not None
 
 
+def _check_host_links(command, links):
+    """Check the links of one site in turn, with a pause between requests."""
+    outcomes = {}
+    for position, link in enumerate(links[:MAX_LINKS_PER_HOST]):
+        if position:
+            command._pause(HOST_PAUSE_SECONDS)
+        outcomes[link] = _inspect_link(command, link, None, None)
+        if outcomes[link] == THROTTLED:
+            break
+    reason = (
+        THROTTLED
+        if THROTTLED in outcomes.values()
+        else (None, f"Only {MAX_LINKS_PER_HOST} links per site are checked in one audit")
+    )
+    return {link: outcomes.get(link, reason) for link in links}
+
+
 def _prime_http_link_cache(command, links, root, repository, link_cache):
-    pending = []
-    seen = set()
+    hosts = {}
     for _text, link in links:
-        cache_key = _http_cache_key(link)
-        if cache_key is None or cache_key in link_cache or cache_key in seen:
+        page = _http_cache_key(link)
+        if page is None or page in link_cache:
             continue
-        seen.add(cache_key)
-        pending.append(cache_key)
-    if not pending:
-        return
+        if _requires_network_fetch(command, page):
+            host = urllib.parse.urlsplit(page).hostname.casefold()
+            hosts.setdefault(host, {})[page] = None
+        else:
+            link_cache[page] = _inspect_link(command, page, root, repository)
 
-    def inspect(link):
-        return _inspect_link(command, link, root, repository)
+    def check(pages):
+        return _check_host_links(command, list(pages))
 
-    network_checks = sum(_requires_network_fetch(command, link) for link in pending)
-    if network_checks < MIN_PARALLEL_HTTP_LINKS:
-        outcomes = [inspect(link) for link in pending]
+    if len(hosts) < MIN_PARALLEL_HOSTS:
+        checked = [check(pages) for pages in hosts.values()]
     else:
-        workers = min(MAX_LINK_CHECK_WORKERS, network_checks)
+        workers = min(MAX_LINK_CHECK_WORKERS, len(hosts))
         with ThreadPoolExecutor(max_workers=workers) as executor:
-            outcomes = list(executor.map(inspect, pending))
-    for link, outcome in zip(pending, outcomes, strict=True):
-        link_cache[link] = outcome
+            checked = list(executor.map(check, hosts.values()))
+    for outcomes in checked:
+        link_cache.update(outcomes)
+
+
+def _record_link_outcome(results, relative, text, link, outcome):
+    broken, reason = outcome
+    if broken is None:
+        results["unchecked_links"].append(
+            {"file": relative, "link": link, "text": text, "reason": reason}
+        )
+    elif broken:
+        _record_broken_link(results, relative, text, link, reason)
 
 
 def _record_broken_link(results, relative, text, link, reason):
@@ -142,15 +181,8 @@ def flush_markdown_links(command, pending_links, repository, results, link_cache
         link_cache,
     )
     for relative, text, link, root in pending_links:
-        broken, reason = _link_outcome(
-            command,
-            link,
-            root,
-            repository,
-            link_cache,
-        )
-        if broken:
-            _record_broken_link(results, relative, text, link, reason)
+        outcome = _link_outcome(command, link, root, repository, link_cache)
+        _record_link_outcome(results, relative, text, link, outcome)
     pending_links.clear()
 
 
@@ -177,14 +209,7 @@ def audit_markdown_links(
             return
         _prime_http_link_cache(command, links, root, repository, link_cache)
         for text, link in links:
-            broken, reason = _link_outcome(
-                command,
-                link,
-                root,
-                repository,
-                link_cache,
-            )
-            if broken:
-                _record_broken_link(results, relative, text, link, reason)
+            outcome = _link_outcome(command, link, root, repository, link_cache)
+            _record_link_outcome(results, relative, text, link, outcome)
     except Exception as exc:
         record_scan_issue(results, relative, "scan_markdown_links", exc)

@@ -5,6 +5,35 @@ checkout. Changing this file does not publish a package or create a release.
 
 ## Unreleased
 
+## 0.2.2.0.19 — 2026-12-27
+
+<!-- qzx-release-summary-en:
+This Alpha release makes QZX gentler with the websites it contacts. The auditRepository command now checks the links of each site one at a time, with a pause, and at most 40 links per site in one audit. Links it does not check appear in a separate list instead of being reported as broken. When telemetry cannot be delivered, QZX now waits before it tries again, instead of sending one more request with every command. The 89 CLI commands and the 26 MCP tools keep their names and parameters.
+-->
+<!-- qzx-release-summary-es:
+Esta versión Alpha hace que QZX trate con más calma a los sitios web que consulta. El comando auditRepository revisa ahora los enlaces de cada sitio de uno en uno, con una pausa, y como máximo 40 enlaces por sitio en cada auditoría. Los enlaces que no revisa aparecen en una lista aparte, sin contarlos como rotos. Cuando la telemetría no se puede entregar, QZX espera antes de volver a intentarlo, en vez de enviar otra petición con cada comando. Los 89 comandos de la CLI y las 26 herramientas MCP conservan sus nombres y parámetros.
+-->
+
+### Changed
+
+- `auditRepository` sends one request at a time to each site, with 1.25 seconds
+  between requests, so a site receives fewer than 50 per minute. Before, up to
+  eight requests ran at once against the same site. Different sites are still
+  checked in parallel. An audit with many links to one site takes longer.
+- One audit checks at most 40 links per site. The remaining links, and those of
+  a site that answers HTTP 429, are listed in `details.unchecked_links` with the
+  reason, and the message states how many there are.
+- Links that differ only in their `#section` are requested once.
+
+### Fixed
+
+- Telemetry that is not confirmed waits one minute before the second attempt,
+  then fifteen minutes, six hours, and one day between later attempts. Before,
+  every QZX command repeated the request, even after the server answered 429.
+- A site that answers HTTP 429 no longer makes its links count as broken.
+
+QZX — Quick Zap Exchange, created and maintained by Alejandro Sánchez.
+
 ## 0.2.2.0.18 — 2026-12-27
 
 <!-- qzx-release-summary-en:

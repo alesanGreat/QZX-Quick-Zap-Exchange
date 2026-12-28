@@ -393,6 +393,7 @@ def _mark_report_sent(state_path, event):
                 if _safe_day(key) is None or not (start <= _safe_day(key) <= end)
             }
             state["pending_report"] = None
+            state.pop("delivery", None)
             _write_usage_state(state_path, state)
     except TimeoutError:
         # The server already deduplicates event/window retries. If another QZX
@@ -469,11 +470,16 @@ def record_command_usage_and_schedule(
             _record_day(state, current_day, command, duration_ms, interaction)
             _prune_state(state, current_day)
             event = _build_report(state, qzx_version, environ, current_day)
+            paused = event is not None and not telemetry.reserve_delivery(
+                state, None if now is None else now.timestamp()
+            )
             _write_usage_state(state_path, state)
     except TimeoutError:
         return {"scheduled": False, "reason": "state_busy"}
     if event is None:
         return {"scheduled": False, "reason": "window_open"}
+    if paused:
+        return {"scheduled": False, "reason": "retry_later"}
     _start_worker(event, state_path, endpoint, opener, environ)
     return {
         "scheduled": True,

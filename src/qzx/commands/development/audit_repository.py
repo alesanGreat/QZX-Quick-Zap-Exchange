@@ -5,6 +5,7 @@
 
 import ipaddress
 import socket
+import time
 import urllib.request
 
 from qzx.core.command_base import CommandBase
@@ -91,6 +92,11 @@ class AuditRepositoryCommand(CommandBase):
     def _open_url(request, timeout):
         """Open one external documentation URL through an injectable seam."""
         return urllib.request.urlopen(request, timeout=timeout)
+
+    @staticmethod
+    def _pause(seconds):
+        """Wait between two requests to one site through an injectable seam."""
+        time.sleep(seconds)
 
     @staticmethod
     def _hash_file(path):

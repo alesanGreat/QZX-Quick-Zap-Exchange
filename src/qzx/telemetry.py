@@ -22,6 +22,7 @@ import platform
 import sys
 import tempfile
 import threading
+import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -49,6 +50,10 @@ _TRUE_VALUES = {"1", "true", "yes", "on", "enabled"}
 _STATE_FILENAME = "telemetry.json"
 _THREAD_JOIN_SECONDS = 0.35
 _REQUEST_TIMEOUT_SECONDS = 1.5
+# Pause after each delivery attempt that is not confirmed: one minute, fifteen
+# minutes, six hours, then once a day. Without it, a server that answers 429
+# received one more request from every QZX command.
+_RETRY_PAUSES_SECONDS = (60, 900, 21_600, 86_400)
 
 
 def _utc_now():
@@ -134,6 +139,28 @@ def _load_state(path):
         return state
     except (OSError, ValueError, TypeError, AttributeError):
         return _new_state()
+
+
+def reserve_delivery(state, now=None):
+    """Claim one delivery attempt in ``state``, or return False during a pause.
+
+    The caller stores the claim before the request starts: a short command can
+    end before the answer arrives, and an unanswered attempt must count too.
+    """
+    current = time.time() if now is None else now
+    previous = state.get("delivery")
+    previous = previous if isinstance(previous, dict) else {}
+    try:
+        attempts = max(0, int(previous.get("attempts", 0)))
+        not_before = float(previous.get("not_before", 0))
+    except (TypeError, ValueError, OverflowError):
+        attempts, not_before = 0, 0.0
+    # A pause longer than the maximum means that the clock moved backwards.
+    if 0 < not_before - current <= _RETRY_PAUSES_SECONDS[-1]:
+        return False
+    pause = _RETRY_PAUSES_SECONDS[min(attempts, len(_RETRY_PAUSES_SECONDS) - 1)]
+    state["delivery"] = {"attempts": attempts + 1, "not_before": int(current + pause)}
+    return True
 
 
 def _write_state(path, state):
@@ -342,6 +369,7 @@ def _mark_sent(state_path, qzx_version, event_id):
         "event_id": event_id,
         "sent_at": _utc_now(),
     }
+    state.pop("delivery", None)
     _write_state(state_path, state)
 
 
@@ -370,7 +398,7 @@ def send_event(event, state_path, endpoint=TELEMETRY_ENDPOINT, opener=None,
     return {
         "success": False,
         "message": "Telemetry was not sent; QZX execution is unaffected.",
-        "details": {"retry_on_next_run": True},
+        "details": {"retry_after_pause": True},
     }
 
 
@@ -400,14 +428,17 @@ def _response_status(response):
 
 
 def schedule_version_telemetry(qzx_version, environ=None, state_directory=None,
-                               endpoint=TELEMETRY_ENDPOINT, opener=None):
+                               endpoint=TELEMETRY_ENDPOINT, opener=None,
+                               now=None):
     """Schedule a non-blocking activation event once for each QZX version."""
     environ = os.environ if environ is None else environ
     if not telemetry_enabled(environ):
         return _unscheduled_status("QZX telemetry is disabled.", "disabled")
 
     try:
-        prepared = _prepare_activation(qzx_version, environ, state_directory)
+        prepared = _prepare_activation(
+            qzx_version, environ, state_directory, now
+        )
         if prepared["status"] is not None:
             return prepared["status"]
         _start_worker(
@@ -439,7 +470,7 @@ def _unscheduled_status(message, reason):
     }
 
 
-def _prepare_activation(qzx_version, environ, state_directory):
+def _prepare_activation(qzx_version, environ, state_directory, now=None):
     state_path = telemetry_state_path(environ, state_directory)
     state = _load_state(state_path)
     version = str(qzx_version)[:32]
@@ -454,6 +485,13 @@ def _prepare_activation(qzx_version, environ, state_directory):
     if not event_id:
         event_id = str(uuid.uuid4())
         state["pending_versions"][version] = event_id
+    if not reserve_delivery(state, now):
+        return {
+            "status": _unscheduled_status(
+                "QZX will report this version activation later.",
+                "retry_later",
+            )
+        }
     show_notice = not state["notice_shown"]
     state["notice_shown"] = True
     _write_state(state_path, state)

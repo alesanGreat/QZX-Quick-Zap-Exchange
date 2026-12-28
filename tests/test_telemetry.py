@@ -130,6 +130,54 @@ def test_successful_event_is_sent_once_per_version(tmp_path):
     uuid.UUID(requests[0]["payload"]["event_id"])
 
 
+def test_rejected_delivery_pauses_instead_of_retrying_on_every_command(tmp_path):
+    clock = [1_800_000_000.0]
+    requests = []
+
+    def opener(outgoing, timeout):
+        requests.append(json.loads(outgoing.data.decode("utf-8"))["event_id"])
+        return FakeResponse(202 if len(requests) == 4 else 429)
+
+    def run_command():
+        status = telemetry.schedule_version_telemetry(
+            "0.2.3",
+            environ={"QZX_TELEMETRY": "1"},
+            state_directory=tmp_path,
+            opener=opener,
+            now=clock[0],
+        )
+        for worker in list(telemetry.threading.enumerate()):
+            if worker.name == "qzx-telemetry":
+                worker.join(timeout=2)
+        return status["details"]
+
+    assert run_command()["scheduled"] is True
+    for _ in range(50):
+        assert run_command() == {"scheduled": False, "reason": "retry_later"}
+    assert len(requests) == 1
+
+    for pause in (60, 900, 21_600):
+        clock[0] += pause - 1
+        assert run_command()["reason"] == "retry_later"
+        clock[0] += 1
+        assert run_command()["scheduled"] is True
+    assert len(requests) == 4
+    assert len(set(requests)) == 1
+    assert run_command()["reason"] == "already_sent"
+    state = telemetry._load_state(
+        telemetry.telemetry_state_path(state_directory=tmp_path)
+    )
+    assert "delivery" not in state
+
+
+def test_delivery_pause_survives_damaged_state_and_clock_changes():
+    for damaged in (None, "x", {"attempts": "x"}, {"not_before": None}):
+        assert telemetry.reserve_delivery({"delivery": damaged}, now=1000) is True
+    far_future = {"delivery": {"attempts": 9, "not_before": 10**9}}
+    assert telemetry.reserve_delivery(far_future, now=1000) is True
+    assert far_future["delivery"]["not_before"] == 1000 + 86_400
+
+
 def test_failed_delivery_reuses_event_and_installation_ids(tmp_path):
     state_path = telemetry.telemetry_state_path(state_directory=tmp_path)
     state = telemetry._new_state()

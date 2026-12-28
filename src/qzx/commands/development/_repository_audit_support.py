@@ -41,6 +41,7 @@ SECRET_PATTERNS = (
 def _new_results():
     return {
         "secrets": [], "large_files": [], "duplicates": [], "broken_links": [],
+        "unchecked_links": [],
         "binaries": [], "gitignore_issues": [], "license": "missing",
         "dependency_vulnerabilities": [], "scan_issues": [],
         "summary": {"risk_level": "low", "total_findings": 0, "findings": []},
@@ -386,6 +387,11 @@ def execute_repository_audit(command, path="."):
         ),
         "details": results,
     }
+    unchecked = len(results["unchecked_links"])
+    if unchecked:
+        result["message"] += (
+            f" External links not checked: {unchecked} (see details.unchecked_links)."
+        )
     if not complete:
         result.update({
             "error": "Repository audit was incomplete.",

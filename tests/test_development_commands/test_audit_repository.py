@@ -409,6 +409,80 @@ class TestAuditRepositoryContentAndLinks:
             item["link"] for item in result["details"]["broken_links"]
         ] == links
 
+    @staticmethod
+    def _write_links(tmp_path, links):
+        (tmp_path / "LICENSE").write_text("MIT License", encoding="utf-8")
+        (tmp_path / ".gitignore").write_text(
+            "node_modules\n.env\n__pycache__\ndist\nbuild\n",
+            encoding="utf-8",
+        )
+        (tmp_path / "README.md").write_text(
+            "\n".join(f"[Link]({link})" for link in links),
+            encoding="utf-8",
+        )
+
+    def test_one_site_is_checked_in_turn_with_pauses_and_a_limit(self, tmp_path):
+        """Many links to one site must never become a burst of requests."""
+        site = "https://single.example.dev"
+        self._write_links(
+            tmp_path,
+            [f"{site}/page-{index}" for index in range(45)]
+            + [f"{site}/page-0#section", f"{site}/page-0#other"],
+        )
+
+        class PacedAuditRepositoryCommand(AuditRepositoryCommand):
+            def __init__(self):
+                super().__init__()
+                self.events = []
+
+            def _pause(self, seconds):
+                self.events.append(seconds)
+
+            def _open_url(self, request, timeout):
+                self.events.append(request.full_url)
+                raise urllib.error.URLError("synthetic unavailable host")
+
+        command = PacedAuditRepositoryCommand()
+        result = command.execute(path=str(tmp_path))
+
+        requested = command.events[::2]
+        pauses = command.events[1::2]
+        assert requested == [f"{site}/page-{index}" for index in range(40)]
+        assert len(pauses) == 39
+        assert all(60 / pause < 50 for pause in pauses)
+        details = result["details"]
+        assert len(details["broken_links"]) == 42
+        assert [item["link"] for item in details["unchecked_links"]] == [
+            f"{site}/page-{index}" for index in range(40, 45)
+        ]
+        assert "External links not checked: 5" in result["message"]
+
+    def test_http_429_stops_that_site_and_is_not_a_broken_link(self, tmp_path):
+        links = [f"https://busy.example.dev/{index}" for index in range(6)]
+        self._write_links(tmp_path, links)
+
+        class ThrottledAuditRepositoryCommand(AuditRepositoryCommand):
+            requests = 0
+
+            def _pause(self, seconds):
+                pass
+
+            def _open_url(self, request, timeout):
+                self.requests += 1
+                raise urllib.error.HTTPError(
+                    request.full_url, 429, "Too Many Requests", {}, None
+                )
+
+        command = ThrottledAuditRepositoryCommand()
+        result = command.execute(path=str(tmp_path))
+
+        assert command.requests == 1
+        assert result["success"] is True
+        assert result["details"]["broken_links"] == []
+        assert [
+            item["link"] for item in result["details"]["unchecked_links"]
+        ] == links
+
     def test_unsafe_or_malformed_urls_do_not_abort_later_checks(self, tmp_path):
         """One hostile link must not hide later documentation findings."""
         credential_url = "".join(
