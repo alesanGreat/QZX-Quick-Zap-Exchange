@@ -5,6 +5,7 @@
 
 import subprocess
 
+from qzx.commands.system._service_collectors import _init_services
 from qzx.commands.system.list_system_services import ListSystemServicesCommand
 
 
@@ -28,6 +29,52 @@ def test_running_filter_is_applied_to_real_services():
     assert result["success"] is True, result
     assert result["status_filter"] == "running"
     assert all(service["status"] == "running" for service in result["services"])
+
+
+def test_sc_records_are_read_in_a_translated_windows():
+    output = (
+        "\r\nNOMBRE_SERVICIO: AdobeUpdateService\r\n"
+        "NOMBRE_MOSTRAR : Adobe: 4  RUNNING\r\n"
+        "        TIPO               : 10  WIN32_OWN_PROCESS  \r\n"
+        "        ESTADO             : 1  STOPPED \r\n"
+        "                                (STOPPABLE, NOT_PAUSABLE)\r\n"
+        "\r\nNOMBRE_DE_SERVICIO: ADPSvc\r\n"
+        "NOMBRE_PARA_MOSTRAR: Servicio de plataforma\r\n"
+        "        TIPO                         : 20  WIN32_SHARE_PROCESS  \r\n"
+        "        ESTADO                       : 4  RUNNING \r\n"
+    )
+
+    services = ListSystemServicesCommand._parse_sc_query(output)
+
+    assert [(item["name"], item["status"]) for item in services] == [
+        ("AdobeUpdateService", "stopped"),
+        ("ADPSvc", "running"),
+    ]
+
+
+def test_init_scripts_never_run_the_boot_sequence_and_survive_a_slow_script(tmp_path):
+    for name in ("cron", "halt", "rc", "rcS", "reboot", "single", "stuck", "ssh.dpkg-old"):
+        script = tmp_path / name
+        script.write_text("#!/bin/sh\n", encoding="utf-8")
+        script.chmod(0o755)
+    asked = []
+
+    class RecordingCommand:
+        @staticmethod
+        def _run(command, timeout):
+            name = command[0].replace("\\", "/").rsplit("/", 1)[-1]
+            asked.append((name, command[1]))
+            if name == "stuck":
+                raise subprocess.TimeoutExpired(command, timeout)
+            return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+
+    errors = []
+    services = _init_services(RecordingCommand(), errors, directory=str(tmp_path))
+
+    assert asked == [("cron", "status"), ("stuck", "status")]
+    assert services == [{"name": "cron", "display_name": "cron", "status": "running"}]
+    assert len(errors) == 1
+    assert errors[0].startswith("stuck did not report its status:")
 
 
 def test_windows_collector_falls_back_to_sc_after_powershell_timeout():

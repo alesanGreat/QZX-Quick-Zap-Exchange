@@ -3,7 +3,7 @@
   "name": "io.github.alesanGreat/qzx",
   "title": "QZX — Quick Zap Exchange",
   "description": "Read-only project, file, system and website diagnostics for AI agents.",
-  "version": "0.2.2.0.19",
+  "version": "0.2.2.0.20",
   "websiteUrl": "https://qzx.yumbale.com/en/ai-agent-quickstart",
   "repository": {
     "url": "https://github.com/alesanGreat/QZX-Quick-Zap-Exchange",
@@ -13,7 +13,7 @@
     {
       "registryType": "pypi",
       "identifier": "qzx",
-      "version": "0.2.2.0.19",
+      "version": "0.2.2.0.20",
       "runtimeHint": "uvx",
       "packageArguments": [
         {

@@ -11,6 +11,7 @@ import pprint
 import re
 import sys
 import tempfile
+import time
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -373,6 +374,23 @@ def _validate_readme_projection_counts(counts):
         )
 
 
+# A cloud-sync client or an antivirus may hold the target for a moment on Windows.
+_REPLACE_DEADLINE_SECONDS = 30.0
+
+
+def _replace_when_released(source, target):
+    """Replace a file, waiting a bounded time while another program holds it."""
+    deadline = time.monotonic() + _REPLACE_DEADLINE_SECONDS
+    while True:
+        try:
+            os.replace(source, target)
+            return
+        except PermissionError:
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(0.5)
+
+
 def write_atomic(content, path=OUTPUT_PATH, prefix=".build-info-"):
     """Replace one maintained UTF-8 projection without exposing a partial file."""
     temporary_name = None
@@ -390,7 +408,7 @@ def write_atomic(content, path=OUTPUT_PATH, prefix=".build-info-"):
             temporary.write(content)
             temporary.flush()
             os.fsync(temporary.fileno())
-        os.replace(temporary_name, path)
+        _replace_when_released(temporary_name, path)
         temporary_name = None
     finally:
         if temporary_name and os.path.lexists(temporary_name):

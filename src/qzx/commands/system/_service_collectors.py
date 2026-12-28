@@ -68,8 +68,11 @@ def _sc_services(command, errors):
     )
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or "sc.exe query failed")
+    services = command._parse_sc_query(result.stdout)
+    if not services:
+        raise RuntimeError("sc.exe returned no recognizable service")
     return (
-        command._parse_sc_query(result.stdout),
+        services,
         "Windows Service Control Manager (sc.exe)",
         errors,
     )
@@ -137,21 +140,50 @@ def _openrc_services(command, executable, errors):
     return None
 
 
-def _init_services(command, errors):
-    directory = "/etc/init.d"
+# Boot and shutdown sequences, not services. rcS ignores its argument and runs
+# every start script, so service(8) never asks these names for a status.
+_INIT_SEQUENCES = frozenset(
+    {
+        "bootclean.sh",
+        "functions",
+        "halt",
+        "killall",
+        "rc",
+        "rcS",
+        "reboot",
+        "single",
+        "skeleton",
+    }
+)
+
+
+def _init_script_status(command, script, name, errors):
+    """Return one script's exit code, or None when it gives no answer."""
+    try:
+        return command._run([script, "status"], timeout=3).returncode
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        errors.append(f"{name} did not report its status: {exc}")
+        return None
+
+
+def _init_services(command, errors, directory="/etc/init.d"):
     if not os.path.isdir(directory):
         raise RuntimeError("; ".join(errors) or "no service manager found")
     services = []
     for name in sorted(os.listdir(directory)):
+        if name in _INIT_SEQUENCES or ".dpkg-" in name:
+            continue
         script = os.path.join(directory, name)
         if not os.path.isfile(script) or not os.access(script, os.X_OK):
             continue
-        result = command._run([script, "status"], timeout=3)
+        returncode = _init_script_status(command, script, name, errors)
+        if returncode is None:
+            continue
         services.append(
             {
                 "name": name,
                 "display_name": name,
-                "status": "running" if result.returncode == 0 else "stopped",
+                "status": "running" if returncode == 0 else "stopped",
             }
         )
     if not services:

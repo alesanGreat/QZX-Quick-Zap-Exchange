@@ -29,21 +29,32 @@ def parse_openrc_status(stdout):
     return services
 
 
+# sc.exe translates its labels with Windows, but not the state names.
+_SC_STATE = re.compile(
+    r":\s*\d+\s+(RUNNING|STOPPED|PAUSED|(?:START|STOP|CONTINUE|PAUSE)_PENDING)\b"
+)
+
+
 def parse_sc_query(stdout):
+    """Read sc.exe records by their layout, in any Windows language."""
     services = []
     current = None
-    for raw_line in stdout.splitlines():
-        line = raw_line.strip()
-        if line.startswith("SERVICE_NAME:"):
-            current = line.split(":", 1)[1].strip()
+    for line in stdout.splitlines():
+        if not line.strip():
+            current = None
             continue
-        if current and line.startswith("STATE"):
-            state = line.split(":", 1)[1]
+        indented = line[0].isspace()
+        if current is None:
+            if not indented and ":" in line:
+                current = line.split(":", 1)[1].strip()
+            continue
+        state = _SC_STATE.search(line) if indented else None
+        if state:
             services.append(
                 {
                     "name": current,
                     "display_name": current,
-                    "status": "running" if "RUNNING" in state else "stopped",
+                    "status": "running" if state.group(1) == "RUNNING" else "stopped",
                 }
             )
             current = None

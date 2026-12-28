@@ -5,6 +5,33 @@ checkout. Changing this file does not publish a package or create a release.
 
 ## Unreleased
 
+## 0.2.2.0.20 — 2026-12-28
+
+<!-- qzx-release-summary-en:
+This Alpha release fixes listSystemServices on Windows and Linux. On a Windows that is not in English, QZX could answer with an empty list when PowerShell was slow; it now reads the services in any language. On Linux systems without systemd or OpenRC, QZX asked every script in /etc/init.d for its status, including rcS, which ignores the request and starts the boot sequence. QZX now skips the boot and shutdown scripts, as the Linux service command does. One script that does not answer in time no longer cancels the whole list; it appears in the errors field. The 89 CLI commands and the 26 MCP tools keep their names and parameters.
+-->
+<!-- qzx-release-summary-es:
+Esta versión Alpha corrige listSystemServices en Windows y Linux. En un Windows que no está en inglés, QZX podía responder con una lista vacía cuando PowerShell tardaba; ahora lee los servicios en cualquier idioma. En sistemas Linux sin systemd ni OpenRC, QZX pedía el estado a cada script de /etc/init.d, incluido rcS, que ignora la petición e inicia la secuencia de arranque. Ahora QZX omite los scripts de arranque y apagado, igual que el comando service de Linux. Un script que no responde a tiempo ya no anula la lista completa; aparece en el campo errors. Los 89 comandos de la CLI y las 26 herramientas MCP conservan sus nombres y parámetros.
+-->
+
+### Fixed
+
+- `listSystemServices` no longer runs `rcS`, `rc`, `halt`, `reboot`, `single` and
+  similar files in `/etc/init.d`. On Debian-based systems with SysV init, `rcS`
+  ignores its argument and runs the start scripts again. With an administrator
+  account, this could repeat part of the boot sequence.
+- When PowerShell does not answer and Windows is not in English,
+  `listSystemServices` now reads the translated `sc.exe` output. Before, it
+  reported success with zero services. An unreadable answer is now an error.
+- An init script that takes more than three seconds is reported in `errors`, and
+  the other services are still listed. Before, the command returned no list.
+
+### Changed
+
+- The README opens with the QZX hummingbird and the reason to use QZX.
+
+QZX — Quick Zap Exchange, created and maintained by Alejandro Sánchez.
+
 ## 0.2.2.0.19 — 2026-12-27
 
 <!-- qzx-release-summary-en:
