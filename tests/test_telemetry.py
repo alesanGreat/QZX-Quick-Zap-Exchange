@@ -1,5 +1,7 @@
 import json
 import platform
+import subprocess
+import sys
 import uuid
 
 from qzx import telemetry
@@ -128,6 +130,27 @@ def test_successful_event_is_sent_once_per_version(tmp_path):
     assert len(requests) == 1
     uuid.UUID(requests[0]["payload"]["installation_id"])
     uuid.UUID(requests[0]["payload"]["event_id"])
+
+
+def test_a_short_command_waits_for_a_delivery_that_takes_one_second(tmp_path):
+    code = (
+        "import time\n"
+        "from qzx import telemetry\n"
+        "class Response:\n"
+        "    def getcode(self): return 202\n"
+        "def opener(outgoing, timeout):\n"
+        "    time.sleep(1.0)\n"
+        "    return Response()\n"
+        "telemetry.schedule_version_telemetry(\"0.2.3\", environ={\"QZX_TELEMETRY\": \"1\"}, "
+        "state_directory={0!r}, opener=opener)\n"
+    ).replace("{0!r}", repr(str(tmp_path)))
+    subprocess.run([sys.executable, "-c", code], check=True, timeout=60)
+
+    state = json.loads(
+        telemetry.telemetry_state_path(state_directory=tmp_path).read_text(encoding="utf-8")
+    )
+    assert "0.2.3" in state["sent_versions"]
+    assert state["pending_versions"] == {}
 
 
 def test_rejected_delivery_pauses_instead_of_retrying_on_every_command(tmp_path):

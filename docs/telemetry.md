@@ -31,7 +31,8 @@ QZX emits two deliberately low-frequency event families:
    previously unsent block when QZX next runs. An offline machine therefore
    does not generate background traffic merely because ten days elapsed.
 
-A delivery that is not confirmed stays pending. QZX waits one minute before the
+A command that starts a delivery waits up to two seconds for the answer before it
+ends; every other command does not wait. A delivery that is not confirmed stays pending. QZX waits one minute before the
 second attempt, then fifteen minutes, six hours, and one day between later
 attempts, so many commands in a row do not repeat the request. Telemetry
 failure never changes the success, failure, standard output, structured result,

@@ -5,6 +5,23 @@ checkout. Changing this file does not publish a package or create a release.
 
 ## Unreleased
 
+## 0.2.2.0.21 — 2026-12-28
+
+<!-- qzx-release-summary-en:
+This Alpha release fixes optional telemetry that was cut off before it could be sent. When a command starts a delivery, QZX now waits up to 2 seconds for the answer and ends as soon as it arrives. Before, it waited 0.35 seconds, less than one secure request needs from a cold start. A delivery starts once for each new version and once for each 10-day usage summary, with pauses between retries; other commands do not wait. QZX sends the same information as before, and QZX_TELEMETRY=0 still turns it off. The 89 CLI commands and the 26 MCP tools keep their names and parameters.
+-->
+<!-- qzx-release-summary-es:
+Esta versión Alpha corrige la telemetría opcional, que se cortaba antes de poder enviarse. Cuando un comando inicia un envío, QZX espera ahora hasta 2 segundos la respuesta y termina en cuanto llega. Antes esperaba 0,35 segundos, menos de lo que necesita una petición segura al arrancar. Hay un envío por cada versión nueva y otro por cada resumen de uso de 10 días, con pausas entre reintentos; los demás comandos no esperan. QZX envía la misma información que antes, y QZX_TELEMETRY=0 la sigue desactivando. Los 89 comandos de la CLI y las 26 herramientas MCP conservan sus nombres y parámetros.
+-->
+
+### Fixed
+
+- Telemetry reports are no longer cut off. A command that starts a delivery waits
+  up to 2 seconds for the answer instead of 0.35, less than one HTTPS request needs
+  from a cold start. Other commands do not wait.
+
+QZX — Quick Zap Exchange, created and maintained by Alejandro Sánchez.
+
 ## 0.2.2.0.20 — 2026-12-28
 
 <!-- qzx-release-summary-en:

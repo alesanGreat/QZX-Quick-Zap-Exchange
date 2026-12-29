@@ -48,7 +48,10 @@ _EVENT_SCHEMA_VERSION = 2
 _FALSE_VALUES = {"0", "false", "no", "off", "disabled"}
 _TRUE_VALUES = {"1", "true", "yes", "on", "enabled"}
 _STATE_FILENAME = "telemetry.json"
-_THREAD_JOIN_SECONDS = 0.35
+# A finished delivery ends the wait at once. 0.35 seconds was less than one HTTPS
+# request needs from a cold start (1.3 measured on Windows from Panama), so most
+# reports were cut off. Only commands that start an attempt can wait at all.
+_THREAD_JOIN_SECONDS = 2.0
 _REQUEST_TIMEOUT_SECONDS = 1.5
 # Pause after each delivery attempt that is not confirmed: one minute, fifteen
 # minutes, six hours, then once a day. Without it, a server that answers 429

@@ -34,7 +34,6 @@ _WINDOW_DAYS = 10
 _WINDOW_ANCHOR = date(2026, 1, 1)
 _MAX_COMMANDS = 128
 _MAX_STATE_DAYS = 120
-_THREAD_JOIN_SECONDS = 0.35
 _REQUEST_TIMEOUT_SECONDS = 1.5
 _LOCK_WAIT_SECONDS = 0.20
 _LOCK_RETRY_SECONDS = 0.01
@@ -437,7 +436,7 @@ def _start_worker(event, state_path, endpoint, opener, environ):
     )
     worker.daemon = True
     worker.start()
-    atexit.register(worker.join, _THREAD_JOIN_SECONDS)
+    atexit.register(worker.join, telemetry._THREAD_JOIN_SECONDS)
 
 
 def record_command_usage_and_schedule(
