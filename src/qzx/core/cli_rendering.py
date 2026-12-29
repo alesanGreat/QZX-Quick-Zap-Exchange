@@ -142,10 +142,11 @@ def visible_meta(result):
     meta = result.get("meta")
     if not isinstance(meta, dict):
         return None
-    return {
-        key: value for key, value in meta.items()
-        if key not in {"command", "duration_ms", "schema_version"}
-    }
+    hidden = {"command", "duration_ms", "schema_version"}
+    maturity = meta.get("command_maturity")
+    if not (isinstance(maturity, dict) and maturity.get("note")):
+        hidden.add("command_maturity")
+    return {key: value for key, value in meta.items() if key not in hidden}
 
 
 def render_command_catalog(result, message):

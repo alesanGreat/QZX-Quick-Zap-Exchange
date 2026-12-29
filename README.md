@@ -2,9 +2,13 @@
 
 [![A green hummingbird flies out of a yellow lightning bolt. QZX: one command, every OS, by Alejandro Sánchez](https://qzx.yumbale.com/og-image.png)](https://qzx.yumbale.com/en/)
 
-**Ten commands. One zap.** Your AI agent burns turns improvising shell that
-changes on every system. QZX does the job with one command, the same on Windows,
+**Ten commands. One zap.** Every command your AI agent improvises makes it reread
+the whole conversation. QZX does the job with one command, the same on Windows,
 Linux and macOS.
+
+**About 5× fewer tokens read.** In our benchmark, three diagnoses took 21 native
+commands or 3 QZX commands. That is an estimate with one command per round;
+[see the figures and when you save less](https://qzx.yumbale.com/en/blog/what-are-ai-tokens-how-qzx-reduces-usage).
 
 If QZX saves you time, [give it a star](https://github.com/alesanGreat/QZX-Quick-Zap-Exchange):
 it is what most helps other developers find it.
@@ -120,7 +124,7 @@ shows a read-only project briefing workflow and a copyable instruction block for
 project mechanisms such as `AGENTS.md`, `CLAUDE.md`, and `GEMINI.md`. The
 installed QZX catalog remains the source of truth for available commands.
 
-This source release is QZX `0.2.2.0.21` and requires Python `>=3.11`.
+This source release is QZX `0.2.2.0.22` and requires Python `>=3.11`.
 The published QZX distribution uses pip's normal installation channel while the
 product itself remains Alpha software. PyPI is authoritative for the published
 package, and `qzx version --json` is authoritative for what is installed.
@@ -141,7 +145,7 @@ above 3.11 merely to use newer syntax or simplify development; see the
 
 | Source | Version | Python | Command surface |
 |---|---:|---:|---|
-| Source release described here | `0.2.2.0.21` | `>=3.11`; standard CPython 3.13.x is the cross-platform certification runtime | 89 canonical commands in the generated command index |
+| Source release described here | `0.2.2.0.22` | `>=3.11`; standard CPython 3.13.x is the cross-platform certification runtime | 89 canonical commands in the generated command index |
 
 PyPI is authoritative for what `pip install qzx` installs. The installed
 runtime is authoritative for its own command list.

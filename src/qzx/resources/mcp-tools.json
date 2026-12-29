@@ -1,0 +1,622 @@
+{
+  "analyzeComplexity": {
+    "description": "Analyzes code complexity metrics for files or projects",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "file_path": {
+          "type": "string",
+          "description": "Path to the file or directory to analyze"
+        },
+        "recursive": {
+          "type": "boolean",
+          "description": "Whether to recursively analyze directories: -r/--recursive for unlimited, -rN/--recursiveN for N levels",
+          "default": false
+        },
+        "detail_level": {
+          "type": "string",
+          "description": "Detail level: \"detailed\" or \"summary\"",
+          "default": "detailed"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "file_path"
+      ]
+    }
+  },
+  "calculateFileHash": {
+    "description": "Calculates cryptographic hashes (MD5, SHA-1, SHA-256) of a file",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "file_path": {
+          "type": "string",
+          "description": "Path to the file to hash"
+        },
+        "algorithm": {
+          "type": "string",
+          "description": "Hash algorithm to use (sha256, sha1, md5)",
+          "default": "sha256"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "file_path"
+      ]
+    }
+  },
+  "checkDns": {
+    "description": "Queries A, AAAA, MX, TXT, NS, and CNAME DNS records for a given domain",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "domain": {
+          "type": "string",
+          "description": "Domain name to query (e.g. google.com)"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "domain"
+      ]
+    }
+  },
+  "checkExecutable": {
+    "description": "Locates an executable in the system PATH and optionally reads its conventional --version output",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "executable": {
+          "type": "string",
+          "description": "Executable name or explicit path to locate (for example: git, node, or docker)"
+        },
+        "include_version": {
+          "type": "boolean",
+          "description": "Run the exact resolved executable once with --version; disabled by default",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "executable"
+      ]
+    }
+  },
+  "checkSslCertificate": {
+    "description": "Inspects certificate dates, hostname coverage, and trust-chain validation",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "host": {
+          "type": "string",
+          "description": "Hostname of the server to check (for example, example.com)"
+        },
+        "port": {
+          "type": "integer",
+          "description": "TLS port number",
+          "default": 443
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "host"
+      ]
+    }
+  },
+  "checkSystemPath": {
+    "description": "Diagnoses the system PATH variable, lists broken or duplicate folders, and locates all instances of a binary",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "binary_name": {
+          "type": "string",
+          "description": "Optional binary name to search for (e.g. python, node, git)",
+          "default": ""
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "checkUrlStatus": {
+    "description": "Requests an HTTP(S) URL and reports its status code, response time, and basic headers.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "Target URL to check (e.g., https://api.github.com)"
+        },
+        "timeout": {
+          "type": "number",
+          "description": "Request timeout in seconds (default: 5.0)",
+          "default": 5.0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "url"
+      ]
+    }
+  },
+  "compareFiles": {
+    "description": "Compares text files line by line and binary files by exact bytes and SHA-256",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "file1": {
+          "type": "string",
+          "description": "Path to the first file"
+        },
+        "file2": {
+          "type": "string",
+          "description": "Path to the second file"
+        },
+        "mode": {
+          "type": "string",
+          "description": "Comparison mode: \"full\", \"summary\", or \"percent\"",
+          "default": "full"
+        },
+        "max_bytes": {
+          "type": "integer",
+          "description": "Maximum allowed size of each file in bytes (defaults to 1 MiB)",
+          "default": 1048576
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "file1",
+        "file2"
+      ]
+    }
+  },
+  "diagnoseProject": {
+    "description": "Inspects project technologies, dependencies, validation workflows, Git state, source quality, and large files without executing project scripts",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Path to the project directory to diagnose (default: '.')",
+          "default": "."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "diagnoseStorage": {
+    "description": "Diagnoses storage pressure by combining disk capacity, large-file discovery, and byte-verified duplicate analysis without deleting anything",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Directory to diagnose (defaults to the current directory)",
+          "default": "."
+        },
+        "min_file_size": {
+          "type": "string",
+          "description": "Minimum size for the large-file view, for example 100MiB or 1GB",
+          "default": "100MiB"
+        },
+        "max_files": {
+          "type": "integer",
+          "description": "Maximum number of largest files returned (1-1000)",
+          "default": 20
+        },
+        "duplicate_min_size_kb": {
+          "type": "integer",
+          "description": "Minimum file size in KB considered by the duplicate scan (defaults to 10240 = 10 MiB)",
+          "default": 10240
+        },
+        "max_depth": {
+          "type": "integer",
+          "description": "Maximum directory depth scanned for large and duplicate files (0-64; defaults to 6)",
+          "default": 6
+        },
+        "include_duplicates": {
+          "type": "boolean",
+          "description": "Run the byte-verified duplicate scan in the same workflow (true/false; defaults to true)",
+          "default": true
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "diagnoseWebsite": {
+    "description": "Diagnoses why an HTTPS website may be failing by correlating DNS, TLS certificate, and HTTP reachability evidence",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "Domain or HTTPS URL to diagnose, optionally including a port or path"
+        },
+        "timeout": {
+          "type": "number",
+          "description": "HTTP request timeout in seconds (0.1-60; defaults to 10)",
+          "default": 10.0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "target"
+      ]
+    }
+  },
+  "findDuplicateFiles": {
+    "description": "Scans a directory for identical files using size, SHA-256, and byte-for-byte verification",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "scan_path": {
+          "type": "string",
+          "description": "Path to start searching for duplicate files (defaults to current directory)",
+          "default": "."
+        },
+        "min_size_kb": {
+          "type": "string",
+          "description": "Minimum file size in KB to consider for duplicates (defaults to 10)",
+          "default": "10"
+        },
+        "max_depth": {
+          "type": "string",
+          "description": "Maximum depth level to walk directories recursively (defaults to 4)",
+          "default": "4"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "findFiles": {
+    "description": "Finds files by name, depth, size, and modification date with structured metadata",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "search_path": {
+          "type": "string",
+          "description": "Directory where the search starts",
+          "default": "."
+        },
+        "pattern": {
+          "type": "string",
+          "description": "File name glob such as *.txt or data-???.csv; defaults to all files",
+          "default": "*"
+        },
+        "recursive": {
+          "type": "string",
+          "description": "Search depth: -r for unlimited, false for this directory only, or -rN for N levels",
+          "default": "-r"
+        },
+        "min_size": {
+          "type": "string",
+          "description": "Minimum size, for example 500KB, 10MiB, or bytes"
+        },
+        "max_size": {
+          "type": "string",
+          "description": "Maximum size, for example 2GB, 20MiB, or bytes"
+        },
+        "modified_after": {
+          "type": "string",
+          "description": "Only files modified at or after YYYY-MM-DD, \"today\", or \"yesterday\""
+        },
+        "modified_before": {
+          "type": "string",
+          "description": "Only files modified before YYYY-MM-DD, \"today\", or \"yesterday\""
+        },
+        "exclude": {
+          "type": "string",
+          "description": "Comma-separated file-name globs to exclude"
+        },
+        "exclude_dirs": {
+          "type": "string",
+          "description": "Comma-separated directory-name globs to skip"
+        },
+        "sort_by": {
+          "type": "string",
+          "description": "Sort by path, name, size, or modified",
+          "default": "path"
+        },
+        "descending": {
+          "type": "boolean",
+          "description": "Reverse the selected sort order (true/false)",
+          "default": false
+        },
+        "limit": {
+          "type": "string",
+          "description": "Maximum number of files returned after sorting"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "findText": {
+    "description": "Searches for text patterns in files with advanced filtering options",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "pattern": {
+          "type": "string",
+          "description": "Text pattern to search for (supports regular expressions)"
+        },
+        "target": {
+          "type": "string",
+          "description": "File or directory (or space-separated list of files/directories) to search in"
+        },
+        "recursive": {
+          "type": "string",
+          "description": "Recursion level: -r/--recursive for unlimited depth, -rN/--recursiveN for N levels deep"
+        },
+        "regex": {
+          "type": "boolean",
+          "description": "Use regular expressions for pattern matching (true/false)",
+          "default": false
+        },
+        "case_sensitive": {
+          "type": "boolean",
+          "description": "Perform case-sensitive search (true/false)",
+          "default": true
+        },
+        "file_pattern": {
+          "type": "string",
+          "description": "Only search in files matching this pattern (e.g., \"*.py\" or \"*.{py,js}\")",
+          "default": "*"
+        },
+        "context_lines": {
+          "type": "integer",
+          "description": "Number of lines to show before and after each match",
+          "default": 0
+        },
+        "invert_match": {
+          "type": "boolean",
+          "description": "Show lines that do NOT match the pattern (true/false)",
+          "default": false
+        },
+        "count_only": {
+          "type": "boolean",
+          "description": "Only show count of matches per file (true/false)",
+          "default": false
+        },
+        "max_matches": {
+          "type": "integer",
+          "description": "Maximum number of matches to display (0 for unlimited)",
+          "default": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "pattern",
+        "target"
+      ]
+    }
+  },
+  "findUnusedCode": {
+    "description": "Finds functions, classes, and exports with no statically visible references so they can be reviewed for removal",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "scan_path": {
+          "type": "string",
+          "description": "Path to scan for files (defaults to current directory)",
+          "default": "."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "getDiskSpace": {
+    "description": "Gets information about disk space usage",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Path to get disk information from. If not provided, all disks will be shown"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "getGitStatus": {
+    "description": "Provides a structured summary of the Git repository state (branch, remote, changes, recent commits)",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "repo_path": {
+          "type": "string",
+          "description": "Path to the directory to scan (defaults to the current working directory)",
+          "default": "."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "getProjectTree": {
+    "description": "Generates one bounded ASCII and JSON directory tree without following descendant symbolic links",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dir_path": {
+          "type": "string",
+          "description": "Directory to visualize (defaults to the current directory)",
+          "default": "."
+        },
+        "max_depth": {
+          "type": "integer",
+          "description": "Maximum descendant depth from 0 through 64",
+          "default": 2
+        },
+        "exclude_dirs": {
+          "type": "string",
+          "description": "Comma-separated directory names to exclude; matching is case-insensitive",
+          "default": ".git,.idea,.next,.nuxt,.venv,.vscode,__pycache__,artifacts,build,dist,env,node_modules"
+        },
+        "include_files": {
+          "type": "boolean",
+          "description": "List regular files as well as directories; links are always listed but never followed",
+          "default": true
+        },
+        "max_entries": {
+          "type": "integer",
+          "description": "Maximum retained descendants from 1 through 100000 (defaults to 10000)",
+          "default": 10000
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "getRamInfo": {
+    "description": "Gets detailed information about system RAM usage",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  "getSystemInfo": {
+    "description": "Gets portable operating-system, Python, user, and environment information with optional RAM and storage details",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "detailed": {
+          "type": "boolean",
+          "description": "Include RAM and storage details (true/false; defaults to false)",
+          "default": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "inspectPort": {
+    "description": "Checks whether a local port is bound and reports the owning process without terminating it",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "port": {
+          "type": "integer",
+          "description": "Port number to inspect"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "port"
+      ]
+    }
+  },
+  "listProcesses": {
+    "description": "Lists running processes with real CPU usage sampled over 0.5 s (similar to 'ps'/'top')",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "filter_str": {
+          "type": "string",
+          "description": "Optional string to filter process names"
+        },
+        "sort_by": {
+          "type": "string",
+          "description": "Field to sort results by (pid, cpu, memory, name)",
+          "default": "cpu"
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Maximum number of processes to return (default 25; 0 or null returns every process)",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "projectLanguages": {
+    "description": "Profiles a project's source languages and supporting formats with line, file, and byte percentages",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "scan_path": {
+          "type": "string",
+          "description": "Project directory or source file to analyze (defaults to current directory)",
+          "default": "."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "readFile": {
+    "description": "Reads and displays the content of a file",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "file_path": {
+          "type": "string",
+          "description": "Path to the text file to read"
+        },
+        "max_lines": {
+          "type": "integer",
+          "description": "Maximum lines per page; omitted means no line limit within max_bytes. Zero reads no content."
+        },
+        "max_bytes": {
+          "type": "integer",
+          "description": "Source bytes per page (1 to 16777216; default 65536), plus a four-byte encoding probe. Split characters remain for the next page.",
+          "default": 65536
+        },
+        "offset": {
+          "type": "integer",
+          "description": "Zero-based source byte offset. Use the exact next_read values to continue without repeating or losing text.",
+          "default": 0
+        },
+        "encoding": {
+          "type": "string",
+          "description": "auto detects a Unicode BOM, otherwise requires UTF-8. Explicit UTF-8/16/32, ASCII, Latin-1, CP1252, CP437 and CP850 are supported; decoding is strict.",
+          "default": "auto"
+        },
+        "expected_fingerprint": {
+          "type": "string",
+          "description": "Optional stat fingerprint token from next_read. Rejects ordinary file changes between pages; this is not a content hash or immutable snapshot."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "file_path"
+      ]
+    }
+  },
+  "traceCircularImports": {
+    "description": "Traces module imports recursively and identifies circular import dependencies (loops)",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "scan_path": {
+          "type": "string",
+          "description": "Path to scan for Python files (defaults to current directory)",
+          "default": "."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "traceEnvVar": {
+    "description": "Traces usage of an environment variable across code files, .env, and .env.example templates",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "var_name": {
+          "type": "string",
+          "description": "Name of the environment variable to search for (e.g. DATABASE_URL, PORT)"
+        },
+        "project_path": {
+          "type": "string",
+          "description": "Path to the project root directory (defaults to current directory)",
+          "default": "."
+        },
+        "recursive": {
+          "type": "boolean",
+          "description": "Whether to search directories recursively (defaults to True)",
+          "default": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "var_name"
+      ]
+    }
+  }
+}

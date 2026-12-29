@@ -429,6 +429,15 @@ def stage_maturity(stage_name, assessment_scope):
     }
 
 
+def invocation_maturity(maturity):
+    """Keep the part of a maturity record that belongs in every result.
+
+    The same descriptive text on each invocation only spends an agent's context;
+    ``qzx help`` and ``qzx listCommands`` return the complete record.
+    """
+    return {key: maturity[key] for key in ("stage", "note") if key in maturity}
+
+
 def command_maturity(command_name):
     """Return normalized maturity details for one canonical public command."""
     document = load_command_lifecycle()

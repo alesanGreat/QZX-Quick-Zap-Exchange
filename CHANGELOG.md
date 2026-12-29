@@ -5,6 +5,28 @@ checkout. Changing this file does not publish a package or create a release.
 
 ## Unreleased
 
+## 0.2.2.0.22 — 2026-12-28
+
+<!-- qzx-release-summary-en:
+This Alpha release makes QZX lighter for AI agents. The MCP server now returns its list of 26 tools without loading any command: on a busy Windows PC the wait fell from about 10 seconds to 0.04, so clients no longer give up on it. Every result also stops repeating the same description of the Alpha stage. In JSON and MCP results, meta.command_maturity now has only stage, plus note when there is one; terminal output omits it. The complete record is still in qzx help and qzx listCommands. The 89 CLI commands and the 26 MCP tools keep their names and parameters.
+-->
+<!-- qzx-release-summary-es:
+Esta versión Alpha hace a QZX más ligero para los agentes de IA. El servidor MCP entrega su lista de 26 herramientas sin cargar ningún comando: en una PC con Windows muy ocupada, la espera bajó de unos 10 segundos a 0,04, y los clientes ya no la abandonan. Además, los resultados dejan de repetir la misma descripción de la etapa Alpha. En los resultados JSON y MCP, meta.command_maturity contiene sólo stage, y note cuando existe; la salida de terminal lo omite. El registro completo sigue en qzx help y qzx listCommands. Los 89 comandos de la CLI y las 26 herramientas MCP conservan sus nombres y parámetros.
+-->
+
+### Changed
+
+- Results carry a compact `meta.command_maturity`: `stage`, and `note` when there
+  is one. It was the same eight fields in every answer. Terminal output no longer
+  prints it. Programs that read its other fields can use `qzx help <command>`.
+
+### Fixed
+
+- `qzx mcp` answers `tools/list` from a packaged file instead of importing 26
+  commands. On a busy Windows PC, Claude Code could stop waiting and show no tools.
+
+QZX — Quick Zap Exchange, created and maintained by Alejandro Sánchez.
+
 ## 0.2.2.0.21 — 2026-12-28
 
 <!-- qzx-release-summary-en:

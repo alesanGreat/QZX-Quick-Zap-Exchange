@@ -166,6 +166,7 @@ setup(
             "resources/command-index.json",
             "resources/command-lifecycle.json",
             "resources/golden-core.json",
+            "resources/mcp-tools.json",
             "resources/product-manifest.json",
             "resources/test-environments.json",
             "resources/function_words/*.json",

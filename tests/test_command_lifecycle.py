@@ -167,10 +167,15 @@ def test_known_command_invocation_exposes_maturity_in_json_metadata():
 
     assert result["success"] is True
     assert result["meta"]["command"] == "getCurrentDirectory"
-    assert result["meta"]["command_maturity"] == command_maturity(
-        "getCurrentDirectory"
-    )
-    assert result["meta"]["command_maturity"]["stage"] == "alpha"
+    assert result["meta"]["command_maturity"] == {"stage": "alpha"}
+
+
+def test_terminal_output_does_not_repeat_the_maturity_of_every_command():
+    result = GetCurrentDirectoryCommand().invoke([])
+    assert "Maturity" not in _render_human(result)
+
+    result["meta"]["command_maturity"]["note"] = "Will be removed."
+    assert "Will be removed." in _render_human(result)
 
 
 def test_usage_errors_keep_command_maturity_metadata():

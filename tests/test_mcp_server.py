@@ -18,7 +18,12 @@ from qzx.mcp.protocol import (
     McpServer,
 )
 from qzx.mcp.setup_guide import setup_guide
-from qzx.mcp.tools import TOOL_NAMES, ToolCatalog, command_arguments
+from qzx.mcp.tools import (
+    TOOL_DEFINITIONS_PATH,
+    TOOL_NAMES,
+    ToolCatalog,
+    command_arguments,
+)
 from scripts.sync_mcp_registry import SERVER_NAME, sync
 from scripts.validate_mcp_result_contract import validate_mcp_profile
 
@@ -264,3 +269,31 @@ def test_registry_descriptor_is_current_and_owned():
     descriptor = json.loads((ROOT / "server.json").read_text(encoding="utf-8"))
     assert len(descriptor["description"]) <= 100
     assert len(descriptor["title"]) <= 100
+
+
+def test_packaged_tool_list_matches_the_commands():
+    packaged = json.loads(TOOL_DEFINITIONS_PATH.read_text(encoding="utf-8"))
+    assert packaged == ToolCatalog().described(), (
+        "Run 'python scripts/sync_command_index.py --write'."
+    )
+
+
+def test_listing_tools_does_not_import_any_command():
+    """Clients give up on a slow list, so it must not load 26 command modules."""
+    program = (
+        "import sys\n"
+        "from qzx.mcp.protocol import McpServer\n"
+        "from qzx.mcp.tools import ToolCatalog\n"
+        "reply = McpServer(ToolCatalog()).handle("
+        "{'jsonrpc': '2.0', 'id': 1, 'method': 'tools/list'})\n"
+        "assert len(reply['result']['tools']) == 26, reply\n"
+        "print([name for name in sys.modules if name.startswith('qzx.commands')])\n"
+    )
+    completed = subprocess.run(
+        [sys.executable, "-c", program],
+        capture_output=True,
+        text=True,
+        env={**os.environ, "PYTHONPATH": str(ROOT / "src")},
+        check=True,
+    )
+    assert completed.stdout.strip() == "[]"

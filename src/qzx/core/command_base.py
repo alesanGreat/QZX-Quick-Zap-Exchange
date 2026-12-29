@@ -156,6 +156,8 @@ class CommandBase(ABC):
 
     def _finalize_invocation_result(self, raw_result, start, safety_backup=None):
         """Attach shared authoritative metadata to a known-command result."""
+        from qzx.core.command_lifecycle import invocation_maturity
+
         result = self.format_result(raw_result)
         existing_meta = result.get("meta")
         if existing_meta is None:
@@ -166,7 +168,7 @@ class CommandBase(ABC):
             meta = {"legacy_value": existing_meta}
         result["meta"] = meta
         meta["command"] = self.name
-        meta["command_maturity"] = self.get_maturity()
+        meta["command_maturity"] = invocation_maturity(self.get_maturity())
         meta["duration_ms"] = round((time.perf_counter() - start) * 1000, 3)
         meta["schema_version"] = 1
         if safety_backup is not None:
